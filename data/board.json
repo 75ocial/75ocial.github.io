@@ -98,23 +98,6 @@
       "vip": false
     },
     {
-      "id": "tools-page",
-      "title": "tools: small utilities on one page",
-      "prefix": "Tool",
-      "category": "tools",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "tools",
-        "offline"
-      ],
-      "excerpt": "Log massaging, JWT forging for your own auth flow, link cleaning, IOC defanging.",
-      "body": "https://apt-6.github.io/tools/ collects the utilities we kept rewriting. One static page, strict CSP, no third-party assets and no network calls: everything runs in your browser tab.\n\nUse it to massage logs and JSON before a report, forge a JWT to test your own auth flow, strip tracking parameters from a link, or defang indicators from a block of text.\n\nBug reports belong in https://github.com/apt-6/tools with the input that broke it and the output you expected.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "atlas-index",
       "title": "atlas: 6,768 security resources in one index",
       "prefix": "Tool",
