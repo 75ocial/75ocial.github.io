@@ -847,3 +847,17 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .gate-mascots { padding: 8px 0 4px; }
 .gate-mascots::before, .gate-mascots::after { display: none; }
 .gate-mascots .px-boy { height: 118px !important; animation: boy-bob 6s ease-in-out infinite; }
+/* --------------------------------------------------- Mei walks on the cards */
+.staff-card { overflow: hidden; }
+.card-mei { position: absolute; left: 8px; bottom: 6px; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.card-mei .px-boy { height: 42px !important; width: auto !important; }
+.staff-card:hover .card-mei, .staff-card:focus-within .card-mei { opacity: 1; animation: mei-walk 4.2s linear infinite; }
+@keyframes mei-walk {
+  0% { left: 8px; transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  50% { left: calc(100% - 34px); transform: translateY(0); }
+  75% { transform: translateY(-3px); }
+  100% { left: 8px; transform: translateY(0); }
+}
+@media (hover: none) { .card-mei { opacity: .9; animation: mei-walk 5.5s linear infinite; } }
+@media (prefers-reduced-motion: reduce) { .card-mei { animation: none !important; } }

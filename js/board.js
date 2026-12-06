@@ -562,7 +562,7 @@
       <p class="lede">Everyone who runs the board. Reading needs no account; writing happens on GitHub, where the identity already lives.</p>
     </div>
     <div class="wrap page-body">
-      <div class="card-grid">${people.map((person) => `<article class="card staff-card">
+      <div class="card-grid">${people.map((person) => `<article class="card staff-card"><span class="card-mei" aria-hidden="true">${pixelGirl()}</span>
         <div class="staff-head">
           ${staffAvatar(person.login) ? `<img class="staff-avatar" src="${esc(staffAvatar(person.login))}" alt="" loading="lazy" decoding="async">` : `<span class="staff-avatar" aria-hidden="true">${esc(initials(person.login))}</span>`}
           <div><h2>${esc(person.login)}</h2><span class="badge badge-staff">${esc(person.role)}</span></div>
