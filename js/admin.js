@@ -130,7 +130,7 @@
   function renderLogin(message = "") {
     const lastUser = (() => { try { return sessionStorage.getItem(USER_KEY) || ""; } catch { return ""; } })();
     app.innerHTML = `<div class="admin-login">
-      <div class="panel-head">Staff access <span class="badge badge-staff">GitHub only</span></div>
+      <div class="panel-head">Staff access</div>
       <div class="panel-body">
         <div class="gate-mascots" aria-hidden="true">${window.mascotBoy ? window.mascotBoy() : ""}${window.mascotGirl ? window.mascotGirl() : ""}</div>
         <h1>Staff gate</h1>
