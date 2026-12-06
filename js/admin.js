@@ -134,15 +134,13 @@
       <div class="panel-body">
         <h1>Admin panel</h1>
         <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The token was discarded.` : "Only a GitHub account can sign in."} There is no password account and no member database - your GitHub token is the key.</p>
-        <ol>
-          <li>Open <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">fine-grained tokens</a> and create one.</li>
-          <li>Repository access: only <code>${REPO}</code>.</li>
-          <li>Permissions: <b>Contents - Read and write</b> (read-only if you only want to browse), <b>Metadata - Read</b>.</li>
-          <li>Paste it below. It is never saved.</li>
-        </ol>
+        <div class="login-talk" aria-label="Rook and Mei">
+          <p><b>Rook</b> Staff only. This is the way in.</p>
+          <p class="mei"><b>Mei</b> Whatever you type here is never saved. Sign out when you are done.</p>
+        </div>
         <div class="field">
           <label for="admin-token">GitHub token</label>
-          <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+          <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="token">
         </div>
         <div class="admin-actions">
           <button class="btn btn-red" id="admin-signin" type="button">Sign in</button>

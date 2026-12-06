@@ -810,3 +810,16 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .pane-title::before, .pane-title::after { content: "\25C6"; color: var(--gold); font-size: 7px; margin: 0 9px; vertical-align: 2px; opacity: .8; }
 .staff-card { box-shadow: inset 0 1px 0 rgba(201, 162, 39, .22), 0 10px 30px rgba(0, 0, 0, .25); }
 .staff-card h2::after { content: ""; display: block; width: 26px; height: 1px; margin: 7px auto 0; background: var(--gold); opacity: .55; }
+/* ---------------------------------------------------------- admin login talk */
+.login-talk { display: grid; gap: 8px; margin: 0 0 14px; }
+.login-talk p {
+  position: relative; margin: 0; padding: 8px 10px 8px 34px;
+  border: 1px solid var(--line); background: var(--bg-2);
+  color: var(--muted); font-size: .88rem;
+}
+.login-talk p::before {
+  content: ""; position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  background: var(--red); box-shadow: 0 0 8px rgba(224, 74, 58, .5);
+}
+.login-talk p.mei::before { background: #e0a0b8; box-shadow: 0 0 8px rgba(224, 160, 184, .45); }
+.login-talk b { color: var(--text); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; margin-right: 6px; }
