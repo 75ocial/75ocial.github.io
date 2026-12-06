@@ -624,7 +624,7 @@
         <p class="panel-note flush"><span class="badge ${address ? "badge-free" : "badge-vip"}">${address ? "Bitcoin accepted" : "Checkout soon"}</span> ${address ? `<code>${esc(address)}</code>` : "The owner has not added a Bitcoin address yet. Free items still work."}</p>
       </div></div>
       <div class="shop-grid">${shop.map((product) => `<article class="product${product.featured ? " is-featured" : ""}" id="p-${esc(product.id)}">
-        <div class="product-banner" aria-hidden="true"><span>${esc(String(product.kind || "item").slice(0, 1).toUpperCase())}</span></div>
+        <div class="product-banner" aria-hidden="true">${product.image ? `<img src="${esc(product.image)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(String(product.kind || "item").slice(0, 1).toUpperCase())}</span>`}</div>
         <div class="product-head"><h2>${esc(product.name)}</h2><span class="product-kind">${esc(product.kind)}</span></div>
         <div class="product-body">
           <p class="product-desc">${esc(product.desc)}</p>

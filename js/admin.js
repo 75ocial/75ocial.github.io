@@ -60,6 +60,7 @@
       fields: [
         { k: "name", label: "Name", type: "text", required: true },
         { k: "kind", label: "Kind", type: "text" },
+        { k: "image", label: "Product image", type: "image" },
         { k: "price", label: "Price (USD, 0 = free)", type: "number" },
         { k: "period", label: "Period (month, year, blank)", type: "text" },
         { k: "status", label: "Status", type: "select", options: ["available", "soon", "free"] },
