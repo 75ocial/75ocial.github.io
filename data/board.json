@@ -58,7 +58,8 @@
         "bio": "👨‍💻 OnionVuln | Dark Web & OSINT Tools\r\nSharing powerful tools for dark web research, OSINT, and cybersecurity.\r\n⚡ For ethical use only. Explore responsibly!",
         "html_url": "https://github.com/onionvuln"
       }
-    }
+    },
+    "bannerStyle": "gold"
   },
   "categories": [
     {
