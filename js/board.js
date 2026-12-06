@@ -594,10 +594,20 @@
   function renderShop() {
     const { shop, settings } = state.data;
     const address = (settings.bitcoinAddress || "").trim();
-    view.innerHTML = `<div class="wrap page-head">
-      <p class="kicker">Marketplace</p>
-      <h1>Shop</h1>
-      <p class="lede">Tools, data and support. ${address ? "Paid in Bitcoin to the address below." : "Bitcoin checkout is being set up."} No cart, no account, no card data on this site.</p>
+    view.innerHTML = `<div class="wrap">
+      <h1 class="sr">75ocial shop</h1>
+      <div class="shop-gate">
+        <div class="gate-roof" aria-hidden="true"></div>
+        <div class="gate-frame">
+          <span class="gate-post" aria-hidden="true"></span>
+          <div class="gate-center">
+            <div class="blog-rook gate-rook" aria-hidden="true"><span class="rook-ring"></span><span class="rook-ring rook-ring-2"></span>${pixelBoy()}</div>
+            <p class="gate-title">75ocial <span>shop</span></p>
+            <p class="gate-sub">${address ? "Bitcoin accepted" : "Checkout soon"} &middot; no cart &middot; no account</p>
+          </div>
+          <span class="gate-post" aria-hidden="true"></span>
+        </div>
+      </div>
     </div>
     <div class="wrap page-body">
       <div class="panel shop-status"><div class="panel-body">
