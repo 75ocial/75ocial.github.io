@@ -192,6 +192,23 @@
   ],
   "shop": [
     {
+      "name": "Onionvuln AI",
+      "kind": "Tool",
+      "price": 120,
+      "period": "1 YEAR",
+      "status": "soon",
+      "featured": false,
+      "desc": "onionvuln is a blacklisted tool on internet its find targets auto hack and public the data complex codes also create malwares, exploits , also using most complex language rust.",
+      "includes": [
+        "Hacking Ai",
+        "exploits bundles",
+        "Cves",
+        "complex coding"
+      ],
+      "download": "",
+      "id": "onionvuln-ai"
+    },
+    {
       "id": "field-manual",
       "name": "Field Manual",
       "kind": "PDF",
