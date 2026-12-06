@@ -770,3 +770,20 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   .gate-rook .px-boy { height: 100px !important; }
   .blog-rook .px-boy { height: 80px !important; }
 }
+/* --------------------------------------------------- classic members page */
+.staff-card {
+  position: relative; text-align: center; padding: 26px 18px 18px;
+  border: 1px solid var(--line-2);
+  background: radial-gradient(circle at 50% 0%, rgba(201, 162, 39, .09), transparent 62%), var(--panel);
+}
+.staff-card::before, .staff-card::after {
+  content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--gold); opacity: .65;
+}
+.staff-card::before { left: 5px; top: 5px; border-right: 0; border-bottom: 0; }
+.staff-card::after { right: 5px; bottom: 5px; border-left: 0; border-top: 0; }
+.staff-card .staff-head { flex-direction: column; gap: 10px; align-items: center; }
+.staff-card .staff-avatar { width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--gold); font-size: 16px; }
+.staff-card h2 { font-size: 1.2rem; letter-spacing: .08em; text-transform: uppercase; }
+.staff-card p { font-style: italic; color: var(--muted); }
+.staff-card .badge-staff { border-color: var(--gold); color: var(--gold-2); }
+.staff-card .card-actions { justify-content: center; }
