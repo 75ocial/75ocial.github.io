@@ -88,6 +88,7 @@
       blank: () => state.data.settings,
       fields: [
         { k: "boardName", label: "Board name", type: "text" },
+        { k: "bannerStyle", label: "Banner style", type: "select", options: ["crimson", "jade", "gold", "mono"] },
         { k: "tagline", label: "Tagline", type: "text" },
         { k: "ownerLogin", label: "Owner GitHub login", type: "text" },
         { k: "email", label: "Contact email", type: "text" },
