@@ -224,7 +224,9 @@
         await gh(`/repos/${REPO}/pages/builds`, { method: "POST" });
         status("Rebuild requested. The site redeploys in about a minute.");
       } catch (error) {
-        status(error.message + " - a fine-grained token needs Pages: write for this.", true);
+        status(error.status === 403
+          ? 'Rebuild needs the "Pages: Read and write" permission on your token. Edit it at github.com/settings/tokens, or simply save any board edit - a commit also triggers a build.'
+          : error.message, true);
       } finally {
         button.disabled = false;
       }
