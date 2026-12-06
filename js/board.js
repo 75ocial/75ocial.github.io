@@ -286,7 +286,7 @@
     const pinned = threads.filter((thread) => thread.pinned);
     const rest = threads.filter((thread) => !thread.pinned);
     view.innerHTML = `<section class="hero" aria-label="75ocial banner">
-      <img class="hero-art" src="assets/hero-banner.svg" alt="" aria-hidden="true">
+      <img class="hero-art" src="assets/gate-banner.svg" alt="" aria-hidden="true">
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <p class="kicker">Public board <span class="sep">/</span> read-only</p>

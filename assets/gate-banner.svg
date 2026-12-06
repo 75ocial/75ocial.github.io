@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" role="presentation">
+  <defs>
+    <radialGradient id="fire" cx="74%" cy="42%" r="55%">
+      <stop offset="0" stop-color="#e04a3a" stop-opacity=".30"/>
+      <stop offset=".55" stop-color="#b3261e" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#b3261e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d2452f"/>
+      <stop offset=".6" stop-color="#9c2118"/>
+      <stop offset="1" stop-color="#5e120d"/>
+    </linearGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e120d"/>
+      <stop offset=".45" stop-color="#b3261e"/>
+      <stop offset="1" stop-color="#4a0e0a"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#080808"/>
+      <stop offset=".6" stop-color="#080808" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#2e2721" stroke-width=".6" opacity=".45"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" opacity=".35"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="420" fill="url(#fire)"/>
+  <rect x="320" width="880" height="420" fill="url(#grid)" opacity=".5"/>
+
+  <g stroke="#c9a227" stroke-width="2" fill="none" opacity=".85">
+    <path d="M690 96 Q880 34 1070 96"/>
+    <path d="M646 158 Q880 92 1114 158"/>
+  </g>
+
+  <path d="M690 120 Q880 58 1070 120 L1042 92 Q880 38 718 92 Z" fill="url(#roof)" stroke="#3a0d09"/>
+  <path d="M646 182 Q880 116 1114 182 L1080 150 Q880 92 680 150 Z" fill="url(#roof)" stroke="#3a0d09"/>
+  <path d="M690 120 Q880 58 1070 120" fill="none" stroke="#e6c765" stroke-width="2" opacity=".7"/>
+  <path d="M646 182 Q880 116 1114 182" fill="none" stroke="#e6c765" stroke-width="2" opacity=".7"/>
+
+  <g>
+    <rect x="716" y="180" width="30" height="220" fill="url(#pillar)" stroke="#3a0d09"/>
+    <rect x="1014" y="180" width="30" height="220" fill="url(#pillar)" stroke="#3a0d09"/>
+    <rect x="708" y="180" width="46" height="12" fill="#c9a227" opacity=".75"/>
+    <rect x="1006" y="180" width="46" height="12" fill="#c9a227" opacity=".75"/>
+  </g>
+
+  <rect x="700" y="196" width="360" height="26" fill="url(#roof)" stroke="#3a0d09"/>
+  <rect x="824" y="166" width="112" height="38" fill="#140b09" stroke="#c9a227" stroke-width="2"/>
+  <text x="880" y="193" text-anchor="middle" font-family="monospace" font-size="19" letter-spacing="6" fill="#e6c765">75</text>
+
+  <g>
+    <line x1="760" y1="182" x2="760" y2="206" stroke="#3a0d09" stroke-width="2"/>
+    <ellipse cx="760" cy="222" rx="15" ry="19" fill="#b3261e" stroke="#c9a227" stroke-width="1.5"/>
+    <line x1="1000" y1="182" x2="1000" y2="206" stroke="#3a0d09" stroke-width="2"/>
+    <ellipse cx="1000" cy="222" rx="15" ry="19" fill="#b3261e" stroke="#c9a227" stroke-width="1.5"/>
+    <path d="M745 240h30M985 240h30" stroke="#c9a227" stroke-width="2"/>
+  </g>
+
+  <path d="M700 400h360" stroke="#2e2721" stroke-width="1"/>
+  <path d="M716 400v-8M754 400v-8M790 400v-8M826 400v-8M862 400v-8M898 400v-8M934 400v-8M970 400v-8M1006 400v-8M1044 400v-8" stroke="#3a2d24" stroke-width="1"/>
+
+  <rect width="1200" height="420" fill="url(#scan)" opacity=".3"/>
+  <rect width="560" height="420" fill="url(#fade)"/>
+</svg>

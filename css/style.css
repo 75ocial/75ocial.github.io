@@ -962,3 +962,10 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   100% { transform: scaleY(.9) translateY(0); opacity: .85; }
 }
 @media (prefers-reduced-motion: reduce) { .prefix, .prefix::after { animation: none; } }
+/* --------------------------------------------------------- gate banner bg */
+.admin-login {
+  background-image: linear-gradient(180deg, rgba(8, 8, 8, .58), var(--panel) 78%), url("../assets/gate-banner.svg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
