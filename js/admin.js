@@ -213,8 +213,21 @@
     <p class="status-line" id="admin-status" aria-live="polite"></p>`;
     document.getElementById("admin-logout").addEventListener("click", () => {
       try { sessionStorage.removeItem(USER_KEY); } catch { /* ignore */ }
-      state.token = null; state.user = null; state.isOwner = false; state.data = null; state.sha = null;
+      state.token = null; state.user = null; state.isOwner = false; state.isStaff = false; state.data = null; state.sha = null;
       renderLogin();
+    });
+    document.getElementById("admin-reload").addEventListener("click", () => boot());
+    document.getElementById("admin-rebuild").addEventListener("click", async (event) => {
+      const button = event.target;
+      button.disabled = true;
+      try {
+        await gh(`/repos/${REPO}/pages/builds`, { method: "POST" });
+        status("Rebuild requested. The site redeploys in about a minute.");
+      } catch (error) {
+        status(error.message + " - a fine-grained token needs Pages: write for this.", true);
+      } finally {
+        button.disabled = false;
+      }
     });
     app.querySelectorAll("[data-tab]").forEach((button) => {
       button.addEventListener("click", () => {
