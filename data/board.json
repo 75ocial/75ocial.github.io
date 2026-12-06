@@ -98,24 +98,6 @@
       "vip": false
     },
     {
-      "id": "masklog-0-1",
-      "title": "masklog 0.1: pull indicators out of logs offline",
-      "prefix": "Release",
-      "category": "releases",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "release",
-        "iocs",
-        "logs"
-      ],
-      "excerpt": "A small offline extractor for URLs, domains, IPs, hashes and emails in raw logs.",
-      "body": "masklog finds URLs, domains, IPv4/IPv6 addresses, hashes and email addresses in raw text, then deduplicates them and optionally defangs the output so it is safe to paste into a ticket.\n\n```\nmasklog access.log\nmasklog -d access.log\nmasklog --json access.log > iocs.json\n```\n\nIt extracts, it does not judge. Every hit needs a human look before it goes into a blocklist. Private ranges and common noise are filtered by default; `--no-filter` disables that.\n\nSource and releases: https://github.com/apt-6/masklog",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "tools-page",
       "title": "tools: small utilities on one page",
       "prefix": "Tool",
