@@ -132,15 +132,16 @@
     app.innerHTML = `<div class="admin-login">
       <div class="panel-head">Staff access <span class="badge badge-staff">GitHub only</span></div>
       <div class="panel-body">
-        <h1>Admin panel</h1>
-        <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The token was discarded.` : "Only a GitHub account can sign in."} There is no password account and no member database - your GitHub token is the key.</p>
+        <div class="gate-mascots" aria-hidden="true">${window.mascotBoy ? window.mascotBoy() : ""}${window.mascotGirl ? window.mascotGirl() : ""}</div>
+        <h1>Staff gate</h1>
+        <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The key was discarded.` : "Only a GitHub account can enter."} There is no password account and no member database.</p>
         <div class="login-talk" aria-label="Rook and Mei">
-          <p><b>Rook</b> Staff only. This is the way in.</p>
-          <p class="mei"><b>Mei</b> Whatever you type here is never saved. Sign out when you are done.</p>
+          <p><b>Rook</b> This is not your place. Go back to the board.</p>
+          <p class="mei"><b>Mei</b> Staff only. Whatever you type here is never saved.</p>
         </div>
         <div class="field">
-          <label for="admin-token">GitHub token</label>
-          <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="token">
+          <label for="admin-token">Access key</label>
+          <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;">
         </div>
         <div class="admin-actions">
           <button class="btn btn-red" id="admin-signin" type="button">Sign in</button>
@@ -150,10 +151,10 @@
         <p class="status-line ${message ? "err" : ""}" id="admin-message">${esc(message)}</p>
 
         <div class="trust-box">
-          <p><b>The token is never saved.</b> Not in a cookie, not in <code>localStorage</code>, not in <code>sessionStorage</code>, not on a server. It lives in this page's memory and is gone when you reload or sign out.</p>
+          <p><b>The key is never saved.</b> Not in a cookie, not in <code>localStorage</code>, not in <code>sessionStorage</code>, not on a server. It lives in this page's memory and is gone when you reload or sign out.</p>
           <p><b>Only your public username is kept</b>, for this tab, so the header can show who is signed in. Nothing else about you is stored.</p>
           <p><b>Nothing is sent anywhere except GitHub.</b> The panel talks to <code>api.github.com</code> and to no other host. There is no analytics, no tracking pixel and no third-party script on this page.</p>
-          <p class="flush">Read the code before you paste a token: <a href="${SOURCE}" target="_blank" rel="noopener">js/admin.js on GitHub <span aria-hidden="true">&#8599;</span></a></p>
+          <p class="flush">Read the code before you enter a key: <a href="${SOURCE}" target="_blank" rel="noopener">js/admin.js on GitHub <span aria-hidden="true">&#8599;</span></a></p>
         </div>
       </div>
     </div>`;
