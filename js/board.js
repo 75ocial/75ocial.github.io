@@ -1,0 +1,376 @@
+/* 75ocial board - public site.
+   Reads data/board.json once. No cookies, no storage, no third-party calls. */
+(() => {
+  "use strict";
+
+  const DATA_URL = "data/board.json";
+  const state = { data: null, query: "" };
+  const view = document.getElementById("view");
+
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+  const initials = (name) => String(name || "75").slice(0, 2).toUpperCase();
+  const date = (iso) => {
+    const d = new Date(String(iso) + "T00:00:00Z");
+    return isNaN(d) ? String(iso || "") : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  };
+  const cat = (id) => (state.data.categories || []).find((c) => c.id === id) || { name: id, desc: "" };
+  const prefixClass = (prefix) => "p-" + String(prefix || "").toLowerCase().replace(/[^a-z]+/g, "-");
+  const threadUrl = (thread) => `#/thread/${encodeURIComponent(thread.id)}`;
+  const pinnedFirst = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
+
+  /* ------------------------------------------------------------ markdown-lite */
+  function fmt(text) {
+    const codes = [];
+    let out = text.replace(/`([^`]+)`/g, (_, code) => {
+      codes.push(code);
+      return `\u0000${codes.length - 1}\u0000`;
+    });
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+    out = out.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" rel="noopener">$2</a>');
+    out = out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
+    return out;
+  }
+
+  function md(text) {
+    const chunks = esc(text || "").split(/```/);
+    return chunks.map((chunk, index) => {
+      if (index % 2) return `<pre><code>${chunk.replace(/^\n+|\n+$/g, "")}</code></pre>`;
+      return chunk.split(/\n{2,}/).filter((block) => block.trim()).map((block) => {
+        const lines = block.split("\n").filter((line) => line.trim() !== "");
+        if (lines.every((line) => /^[-*]\s+/.test(line))) {
+          return `<ul>${lines.map((line) => `<li>${fmt(line.replace(/^[-*]\s+/, ""))}</li>`).join("")}</ul>`;
+        }
+        if (lines.every((line) => /^\d+\.\s+/.test(line))) {
+          return `<ol>${lines.map((line) => `<li>${fmt(line.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`;
+        }
+        return lines.map((line) => /^###\s+/.test(line)
+          ? `<h3>${fmt(line.replace(/^###\s+/, ""))}</h3>`
+          : `<p>${fmt(line)}</p>`).join("");
+      }).join("");
+    }).join("");
+  }
+
+  /* ------------------------------------------------------------------ chrome */
+  const toggle = document.getElementById("nav-toggle");
+  const nav = document.getElementById("site-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const masthead = toggle.closest(".masthead");
+      const open = masthead.dataset.open !== "true";
+      masthead.dataset.open = String(open);
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+  const year = document.getElementById("year");
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  /* -------------------------------------------------------------------- boot */
+  fetch(DATA_URL, { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then((data) => {
+      state.data = {
+        settings: data.settings || {},
+        categories: data.categories || [],
+        threads: data.threads || [],
+        blog: data.blog || [],
+        shop: data.shop || [],
+      };
+      const name = state.data.settings.boardName;
+      if (name) {
+        document.querySelectorAll("[data-board-name]").forEach((node) => { node.textContent = name; });
+      }
+      window.addEventListener("hashchange", route);
+      route();
+    })
+    .catch((error) => {
+      if (view) view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><p class="panel-note">Could not load the board data. Try again, or read the raw file on GitHub.</p></div></div></div>`;
+      console.error(error);
+    });
+
+  function route() {
+    if (!view) return;
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const page = parts[0] || "home";
+    if (page === "thread" && parts[1]) return renderThread(decodeURIComponent(parts[1]));
+    if (page === "categories") return renderCategories();
+    if (page === "blog") return renderBlog();
+    if (page === "shop") return renderShop();
+    if (page === "home" || page === "") return renderHome();
+    view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><h1>Not found</h1><p class="panel-note">That page is not on the board. <a href="#/">Back to the forum</a>.</p></div></div></div>`;
+  }
+
+  /* -------------------------------------------------------------------- home */
+  function statBlock() {
+    const { threads, categories, shop } = state.data;
+    return `<dl class="board-stats" aria-label="Board statistics">
+      <div><dt>Threads</dt><dd>${threads.length}</dd></div>
+      <div><dt>Categories</dt><dd>${categories.length}</dd></div>
+      <div><dt>Market items</dt><dd>${shop.length}</dd></div>
+      <div><dt>Access</dt><dd>Open</dd></div>
+    </dl>
+    <p class="board-updated">Public read-only &middot; staff-posted &middot; no accounts</p>`;
+  }
+
+  function threadRow(thread) {
+    const category = cat(thread.category);
+    const badges = [
+      thread.vip ? '<span class="badge badge-vip">VIP</span>' : "",
+      thread.locked ? '<span class="badge badge-locked">Locked</span>' : "",
+      thread.pinned ? '<span class="badge">Pinned</span>' : "",
+    ].join("");
+    return `<li class="thread-item">
+      <div class="thread-main">
+        <span class="thread-avatar" aria-hidden="true">${esc(initials(thread.author))}</span>
+        <div>
+          <a class="thread-title" href="${threadUrl(thread)}">${thread.prefix ? `<span class="prefix ${prefixClass(thread.prefix)}">${esc(thread.prefix)}</span>` : ""}${esc(thread.title)}</a>
+          <p class="thread-sub">${badges}${(thread.tags || []).slice(0, 3).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}<a href="#/categories">${esc(category.name)}</a></p>
+        </div>
+      </div>
+      <div class="thread-author"><b>${esc(thread.author)}</b>staff</div>
+      <div class="thread-replies"><span>0</span></div>
+      <div class="thread-last"><b>${esc(date(thread.date))}</b>posted</div>
+    </li>`;
+  }
+
+  function renderHome() {
+    const { threads, categories, shop, blog, settings } = state.data;
+    const pinned = threads.filter((thread) => thread.pinned);
+    const rest = threads.filter((thread) => !thread.pinned);
+    view.innerHTML = `<section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="kicker">Public board <span class="sep">/</span> read-only</p>
+          <h1>${esc(settings.boardName || "75ocial")}: <span class="accent">tools, research and field notes.</span></h1>
+          <p class="lede">A staff-posted board for developers and hackers. Read everything without an account. Posting, the shop and the archive are managed from one admin panel.</p>
+          <div class="hero-actions">
+            <a class="btn btn-red" href="#/shop">Open the shop</a>
+            <a class="btn btn-ghost" href="#/categories">Browse categories</a>
+          </div>
+        </div>
+        <div>${statBlock()}</div>
+      </div>
+    </section>
+    <div class="wrap layout">
+      <div class="main-col">
+        <div class="search-bar">
+          <input id="thread-search" type="search" placeholder="Search titles, tags, authors..." autocomplete="off" aria-label="Search threads">
+          <a class="btn btn-ghost" href="#/categories">Sections</a>
+        </div>
+        <div class="table-box">
+          <div class="table-title"><h2>Latest threads</h2><span class="table-count">${threads.length} total</span></div>
+          <div class="thread-cols"><span>Topic</span><span>Author</span><span>Replies</span><span>Last post</span></div>
+          <ul class="thread-list" id="home-threads">${pinnedFirst([...pinned, ...rest]).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads yet.</span></li>'}</ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head">Recent from the blog</div>
+          <div class="panel-body">
+            <ul class="mini-list">${blog.slice(0, 3).map((post) => `<li><a href="#/blog">${esc(post.title)}</a><span>${esc(date(post.date))} &middot; ${esc(post.author)}</span></li>`).join("") || '<li class="panel-note">Nothing yet.</li>'}</ul>
+          </div>
+        </div>
+      </div>
+      <aside class="rail">
+        <section class="panel">
+          <h2 class="panel-head">Board <span class="live"><span class="dot" aria-hidden="true"></span>facts</span></h2>
+          <div class="panel-body"><dl class="stat-list">
+            <div><dt>Reading</dt><dd>Open</dd></div>
+            <div><dt>Posting</dt><dd>Staff</dd></div>
+            <div><dt>Accounts here</dt><dd>None</dd></div>
+            <div><dt>Trackers</dt><dd>None</dd></div>
+            <div><dt>Payments</dt><dd>Bitcoin</dd></div>
+          </dl></div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-head">House rules</h2>
+          <div class="panel-body"><ol class="rules">${(settings.rules || []).map((rule) => `<li>${esc(rule)}</li>`).join("")}</ol></div>
+        </section>
+        <section class="panel panel-cta">
+          <h2 class="panel-head">Marketplace</h2>
+          <div class="panel-body">
+            <p class="panel-note">${shop.length} items. Paid with Bitcoin; no cart and no account.</p>
+            <a class="btn btn-gold" href="#/shop">Visit the shop</a>
+          </div>
+        </section>
+        <section class="panel">
+          <h2 class="panel-head">Staff</h2>
+          <div class="panel-body">
+            <p class="panel-note">Posts are written and published by staff. Replies are closed; questions go by email or GitHub.</p>
+            <a class="btn btn-sm btn-ghost btn-block" href="admin.html">Admin panel</a>
+          </div>
+        </section>
+      </aside>
+    </div>`;
+
+    const search = document.getElementById("thread-search");
+    const list = document.getElementById("home-threads");
+    if (search && list) {
+      search.addEventListener("input", () => {
+        const query = search.value.trim().toLowerCase();
+        const filtered = threads.filter((thread) => [thread.title, thread.author, thread.excerpt, thread.category, (thread.tags || []).join(" ")].join(" ").toLowerCase().includes(query));
+        list.innerHTML = pinnedFirst(filtered).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">Nothing matches that.</span></li>';
+      });
+    }
+  }
+
+  /* -------------------------------------------------------------- categories */
+  function renderCategories() {
+    const { categories, threads } = state.data;
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">The index</p>
+      <h1>Categories</h1>
+      <p class="lede">Every section on the board. Paid sections show a lock; their content lives in the private archive, not in this page.</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="cat-grid">${categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((category) => {
+        const items = threads.filter((thread) => thread.category === category.id);
+        return `<section class="cat-card" id="c-${esc(category.id)}">
+          <div class="cat-head">
+            <span class="cat-icon" aria-hidden="true">${category.access === "paid" ? "&#9679;" : "&#9632;"}</span>
+            <div><h2 class="cat-name">${esc(category.name)}</h2><p class="cat-desc">${esc(category.desc)}</p></div>
+            <span class="cat-count">${items.length}</span>
+          </div>
+          <div class="cat-body">${items.slice(0, 5).map((thread) => `<div class="cat-thread"><a href="${threadUrl(thread)}">${esc(thread.title)}</a><span>${esc(date(thread.date))}</span></div>`).join("") || '<p class="panel-note">No threads yet.</p>'}</div>
+        </section>`;
+      }).join("")}</div>
+    </div>`;
+  }
+
+  /* ------------------------------------------------------------------ thread */
+  function renderThread(id) {
+    const thread = state.data.threads.find((item) => item.id === id);
+    if (!thread) {
+      view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><h1>Thread not found</h1><p class="panel-note"><a href="#/">Back to the forum</a>.</p></div></div></div>`;
+      return;
+    }
+    document.title = `${thread.title} - ${state.data.settings.boardName || "75ocial"}`;
+    const category = cat(thread.category);
+    const related = state.data.threads.filter((item) => item.category === thread.category && item.id !== thread.id).slice(0, 3);
+    const tags = (thread.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("");
+    const badges = `${thread.vip ? '<span class="badge badge-vip">VIP</span>' : '<span class="badge badge-free">Public</span>'} ${thread.locked ? '<span class="badge badge-locked">Locked</span>' : ""}`;
+    view.innerHTML = `<div class="wrap thread-wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/categories">${esc(category.name)}</a> <span class="sep">/</span> <span>${esc(thread.id)}</span></nav>
+      <article class="postbit">
+        <div class="postbit-user">
+          <span class="avatar" aria-hidden="true">${esc(initials(thread.author))}</span>
+          <span class="user-name">${esc(thread.author)}</span>
+          <span class="user-rank">Staff</span>
+          <dl><div><dt>Posts</dt><dd>${state.data.threads.filter((item) => item.author === thread.author).length}</dd></div><div><dt>Joined</dt><dd>2026</dd></div></dl>
+        </div>
+        <div class="postbit-body">
+          <div class="postbit-head">
+            <h1>${thread.prefix ? `<span class="prefix ${prefixClass(thread.prefix)}">${esc(thread.prefix)}</span>` : ""}${esc(thread.title)}</h1>
+            <time datetime="${esc(thread.date)}">${esc(date(thread.date))}</time>
+          </div>
+          <div class="postbit-tags">${badges} ${tags}</div>
+          ${thread.vip ? `<div class="post-body"><div class="gate"><h2>This thread is in the VIP archive.</h2>
+            <p>Paid threads are not hidden with JavaScript on this page - that would be theatre. They live in a private GitHub repository, and access is granted after payment.</p>
+            <a class="btn btn-gold" href="#/shop">See the shop</a></div></div>`
+          : `<div class="post-body">${md(thread.body || thread.excerpt)}</div>`}
+          <div class="postbit-foot">
+            <span class="locked-note">&#9679; ${thread.locked ? "Locked: staff posts only" : "No replies"}</span>
+            <a class="btn btn-sm btn-ghost" href="mailto:${esc(state.data.settings.email || "")}?subject=${encodeURIComponent("[75ocial] " + thread.title)}">Write to staff</a>
+          </div>
+        </div>
+      </article>
+      ${related.length ? `<aside class="related table-box"><div class="table-title"><h2>More in ${esc(category.name)}</h2></div><ul class="thread-list">${related.map(threadRow).join("")}</ul></aside>` : ""}
+    </div>`;
+  }
+
+  /* -------------------------------------------------------------------- blog */
+  function renderBlog() {
+    const { blog } = state.data;
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">Writing</p>
+      <h1>The blog</h1>
+      <p class="lede">Longer notes on the board, the shop and the tradecraft behind both.</p>
+    </div>
+    <div class="wrap page-body"><div class="blog-list">${blog.map((post) => `<article class="blog-post" id="b-${esc(post.id)}">
+      <h2>${esc(post.title)}</h2>
+      <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}</p>
+      <div class="blog-body">${md(post.body)}</div>
+    </article>`).join("") || '<p class="panel-note">Nothing published yet.</p>'}</div></div>`;
+  }
+
+  /* -------------------------------------------------------------------- shop */
+  function renderShop() {
+    const { shop, settings } = state.data;
+    const address = (settings.bitcoinAddress || "").trim();
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">Marketplace</p>
+      <h1>Shop</h1>
+      <p class="lede">Tools, data and support. ${address ? "Paid in Bitcoin to the address below." : "Bitcoin checkout is being set up."} No cart, no account, no card data on this site.</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="panel shop-status"><div class="panel-body">
+        <p class="panel-note flush"><span class="badge ${address ? "badge-free" : "badge-vip"}">${address ? "Bitcoin accepted" : "Checkout soon"}</span> ${address ? `<code>${esc(address)}</code>` : "The owner has not added a Bitcoin address yet. Free items still work."}</p>
+      </div></div>
+      <div class="shop-grid">${shop.map((product) => `<article class="product${product.featured ? " is-featured" : ""}" id="p-${esc(product.id)}">
+        <div class="product-head"><h2>${esc(product.name)}</h2><span class="product-kind">${esc(product.kind)}</span></div>
+        <div class="product-body">
+          <p class="product-desc">${esc(product.desc)}</p>
+          <ul class="product-list">${(product.includes || []).map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+          <div class="product-foot">
+            <span class="price">${product.price > 0 ? "$" + esc(product.price) + (product.period ? ` <small>/ ${esc(product.period)}</small>` : "") : "Free"}</span>
+            ${product.status === "soon"
+              ? '<span class="btn btn-sm" aria-disabled="true">Soon</span>'
+              : product.price > 0
+                ? `<button class="btn btn-sm btn-gold" type="button" data-buy="${esc(product.id)}">Buy</button>`
+                : `<a class="btn btn-sm btn-red" href="${esc(product.download || "#")}" target="_blank" rel="noopener">Get it</a>`}
+          </div>
+        </div>
+      </article>`).join("")}</div>
+    </div>`;
+
+    view.querySelectorAll("[data-buy]").forEach((button) => {
+      button.addEventListener("click", () => openPay(button.dataset.buy));
+    });
+  }
+
+  function openPay(id) {
+    const product = state.data.shop.find((item) => item.id === id);
+    const dialog = document.getElementById("pay-dialog");
+    const body = document.getElementById("pay-body");
+    if (!product || !dialog || !body) return;
+    const settings = state.data.settings;
+    const address = (settings.bitcoinAddress || "").trim();
+    const uri = address ? `bitcoin:${address}?label=${encodeURIComponent(settings.boardName || "75ocial")}` : "";
+    body.innerHTML = `<div class="pay-item"><b>${esc(product.name)}</b><span class="pay-total">$${esc(product.price)}${product.period ? ` / ${esc(product.period)}` : ""} USD</span></div>
+      ${address ? `<p class="pay-note mt-10">Send the equivalent in BTC, then email the transaction id. Network: ${esc(settings.bitcoinNetwork || "Bitcoin")}.</p>
+        <div class="addr"><input id="btc-address" type="text" readonly value="${esc(address)}" aria-label="Bitcoin address"><button class="btn btn-sm" type="button" id="copy-address">Copy</button></div>
+        <p class="pay-note">Verify the address character by character before sending. There is no refund once a transaction is broadcast.</p>
+        <div class="hero-actions mt-12">
+          <a class="btn btn-sm btn-gold" href="${esc(uri)}">Open wallet</a>
+          <a class="btn btn-sm btn-ghost" href="mailto:${esc(settings.email)}?subject=${encodeURIComponent("[75ocial] payment: " + product.name)}">Email the txid</a>
+        </div>`
+      : `<p class="pay-warn mt-10">No Bitcoin address is configured yet, so this cannot be bought. Sign in to the admin panel and add it under Settings. Do not send money anywhere else.</p>
+        <div class="hero-actions mt-12"><a class="btn btn-sm btn-ghost" href="mailto:${esc(settings.email)}?subject=${encodeURIComponent("[75ocial] I want: " + product.name)}">Ask staff</a></div>`}`;
+    dialog.showModal();
+    const copy = document.getElementById("copy-address");
+    if (copy) {
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+          copy.textContent = "Copied";
+        } catch {
+          const input = document.getElementById("btc-address");
+          input.select();
+          document.execCommand("copy");
+          copy.textContent = "Copied";
+        }
+      });
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const close = event.target.closest("[data-close-pay]");
+    if (close) {
+      const dialog = document.getElementById("pay-dialog");
+      if (dialog) dialog.close();
+    }
+  });
+})();

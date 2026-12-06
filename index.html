@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>75ocial - tools, research and field notes</title>
+<meta name="description" content="A public, staff-posted board for developers and hackers. Read freely; the shop and VIP archive are managed from one admin panel.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="75ocial">
+<meta property="og:title" content="75ocial - tools, research and field notes">
+<meta property="og:description" content="A public, staff-posted board for developers and hackers, with a Bitcoin shop.">
+<meta property="og:url" content="https://75ocial.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://75ocial.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%23080808'/%3E%3Crect x='.5' y='.5' width='35' height='35' fill='none' stroke='%23b3261e'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='monospace' font-size='14' fill='%23d9d4c8'%3E75%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="topbar-left"><b>BTC accepted</b><span class="sep">/</span>staff-posted board</span>
+    <span class="topbar-mid"><span class="dot" aria-hidden="true"></span>public site &middot; no accounts</span>
+    <a class="topbar-right" href="https://github.com/75ocial/75ocial.github.io">source <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="#/" aria-label="75ocial board home">
+      <span class="brand-mark" aria-hidden="true">75</span>
+      <span class="wordmark" data-board-name>75ocial</span>
+      <span class="brand-tag">board &amp; market</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Sections">
+      <a href="#/">Forum</a>
+      <a href="#/categories">Categories</a>
+      <a href="#/blog">Blog</a>
+      <a href="#/shop">Shop</a>
+      <a class="nav-admin" href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div id="view"></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-about">
+      <p><strong data-board-name>75ocial</strong> is a public board for developers and hackers. Threads are staff-written; the shop sells tools, data and support.</p>
+      <p class="muted">Read-only for visitors: no cookies, no analytics, no account. Payments are Bitcoin only, handled wallet-to-wallet - this site never sees your payment details.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#/categories">Categories</a>
+      <a href="#/blog">Blog</a>
+      <a href="#/shop">Shop</a>
+      <a href="admin.html">Staff</a>
+      <a href="https://github.com/75ocial/75ocial.github.io">Source</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>&copy; <span id="year">2026</span> 75ocial</span>
+    <span class="footer-note">hand-written &middot; no webfonts &middot; no trackers</span>
+  </div>
+</footer>
+
+<div class="mobile-bar" aria-label="Quick actions">
+  <a class="mb-primary" href="#/shop">Shop</a>
+  <a href="#/categories">Categories</a>
+</div>
+
+<dialog class="pay-dialog" id="pay-dialog" aria-labelledby="pay-title">
+  <div class="pay-head">
+    <h2 id="pay-title">Pay with Bitcoin</h2>
+    <button class="pay-close" type="button" data-close-pay aria-label="Close">&times;</button>
+  </div>
+  <div class="pay-body" id="pay-body"></div>
+</dialog>
+
+<script src="js/board.js" defer></script>
+</body>
+</html>

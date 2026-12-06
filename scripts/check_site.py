@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Static checks for the 75ocial board.
 
-Verifies the required files, that no page loads an external asset, that no
-inline script or event handler slipped in, that every DOM id site.js reads
-exists, that threads.json matches the generated pages, and that the feed and
-sitemap are well-formed.
+Verifies the data file, unique ids, category references, that VIP threads carry
+no body, that public pages load no external asset and use no browser storage,
+and that every page has a CSP.
 
-    python3 scripts/check_site.py
+    python scripts/check_site.py
 """
 
 from __future__ import annotations
@@ -14,18 +13,14 @@ from __future__ import annotations
 import json
 import re
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ROOT / "docs"
-
+DATA = ROOT / "data" / "board.json"
 REQUIRED = [
-    "index.html", "threads/index.html", "about/index.html", "404.html",
-    "assets/site.css", "assets/site.js", "assets/mark.svg",
-    "data/threads.json", "feed.xml", "sitemap.xml", "robots.txt",
+    "index.html", "admin.html", "login.html", "404.html",
+    "css/style.css", "js/board.js", "js/admin.js", "data/board.json",
 ]
-
 problems: list[str] = []
 
 
@@ -33,87 +28,92 @@ def fail(message: str) -> None:
     problems.append(message)
 
 
-def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+for name in REQUIRED:
+    if not (ROOT / name).is_file():
+        fail(f"missing {name}")
 
+try:
+    board = json.loads(DATA.read_text(encoding="utf-8"))
+except json.JSONDecodeError as error:
+    fail(f"board.json: {error}")
+    board = {}
 
-# ------------------------------------------------------------------ structure
-for relative in REQUIRED:
-    if not (DOCS / relative).is_file():
-        fail(f"missing docs/{relative}")
+settings = board.get("settings", {})
+for key in ("boardName", "ownerLogin", "repo", "branch", "email"):
+    if not settings.get(key):
+        fail(f"settings.{key} is empty")
 
-html_files = sorted(DOCS.rglob("*.html"))
-if len(html_files) < 10:
-    fail(f"only {len(html_files)} html pages - the board looks empty")
+categories = board.get("categories", [])
+threads = board.get("threads", [])
+shop = board.get("shop", [])
+blog = board.get("blog", [])
 
-# ------------------------------------------------- external assets, inline code
-for path in html_files:
-    text = read(path)
-    where = path.relative_to(DOCS)
-    for tag in re.findall(r"<(?:script|img|link|iframe|source|video|audio)\b[^>]*>", text, flags=re.I):
+if len(settings.get("rules", [])) < 3:
+    fail("settings.rules should have at least 3 entries")
+
+for name, items in (("categories", categories), ("threads", threads), ("shop", shop), ("blog", blog)):
+    ids = [item.get("id") for item in items]
+    if len(ids) != len(set(ids)):
+        fail(f"{name}: duplicate ids")
+    if any(not item for item in ids):
+        fail(f"{name}: an item has no id")
+
+cat_ids = {category.get("id") for category in categories}
+for thread in threads:
+    if thread.get("category") not in cat_ids:
+        fail(f"thread {thread.get('id')}: unknown category {thread.get('category')}")
+    if thread.get("vip") and thread.get("body"):
+        fail(f"thread {thread.get('id')}: VIP thread must not carry its body in public data")
+
+for product in shop:
+    if not isinstance(product.get("price"), (int, float)):
+        fail(f"shop {product.get('id')}: price is not a number")
+
+# --------------------------------------------------------------- pages and assets
+for page in ROOT.glob("*.html"):
+    text = page.read_text(encoding="utf-8")
+    if "Content-Security-Policy" not in text:
+        fail(f"{page.name}: no CSP meta")
+    for tag in re.findall(r"<(?:script|img|link)\b[^>]*>", text, flags=re.I):
         if tag.lower().startswith("<link") and "stylesheet" not in tag.lower() and "icon" not in tag.lower():
             continue
         found = re.search(r'\b(?:src|href)\s*=\s*"([^"]*)"', tag, flags=re.I)
         if found and re.match(r"(?:https?:)?//", found.group(1)):
-            fail(f"{where}: external asset {found.group(1)}")
+            fail(f"{page.name}: external asset {found.group(1)}")
     if re.search(r"<script(?![^>]*\bsrc=)[^>]*>", text, flags=re.I):
-        fail(f"{where}: inline script")
-    if re.search(r"\son(?:click|load|error|submit|change)\s*=", text, flags=re.I):
-        fail(f"{where}: inline event handler")
-    if 'http-equiv="Content-Security-Policy"' not in text and where.name != "404.html":
-        fail(f"{where}: missing CSP meta")
+        fail(f"{page.name}: inline script")
+    if re.search(r"\son(?:click|load|error|submit|change|input)\s*=", text, flags=re.I):
+        fail(f"{page.name}: inline event handler")
+    if 'style="' in text:
+        fail(f"{page.name}: inline style attribute")
 
-    ids = re.findall(r'\bid="([^"]+)"', text)
-    duplicates = {i for i in ids if ids.count(i) > 1}
-    if duplicates:
-        fail(f"{where}: duplicate ids {sorted(duplicates)}")
+for script in ("js/board.js", "js/board.js"):
+    pass
+public_js = (ROOT / "js" / "board.js").read_text(encoding="utf-8")
+for api in ("localStorage", "sessionStorage", "document.cookie", "fetch(", "XMLHttpRequest"):
+    if api in public_js and not (api == "fetch(" and public_js.count("fetch(") == 1):
+        fail(f"js/board.js uses {api}")
+if "fetch(" not in public_js:
+    fail("js/board.js should load data/board.json")
+if re.search(r"style\s*[:=]", public_js):
+    fail("js/board.js sets inline styles (blocked by CSP)")
 
-css = read(DOCS / "assets/site.css")
-if "@import" in css:
-    fail("site.css: @import")
-for url in re.findall(r"url\(\s*['\"]?([^'\")]+)", css):
-    if re.match(r"(?:https?:)?//", url):
-        fail(f"site.css: external url({url})")
+admin_js = (ROOT / "js" / "admin.js").read_text(encoding="utf-8")
+if "api.github.com" not in admin_js:
+    fail("js/admin.js should talk to api.github.com")
+if re.search(r"localStorage\s*[.\[]", admin_js):
+    fail("js/admin.js must not use localStorage")
+stored = re.findall(r"sessionStorage\.setItem\(\s*([^,]+)", admin_js)
+if stored != ["USER_KEY"]:
+    fail(f"js/admin.js must store only the username (found {stored})")
+if "sessionStorage.getItem(USER_KEY)" not in admin_js:
+    fail("js/admin.js should read only the saved username")
+if "LEGACY_TOKEN_KEY" not in admin_js or "removeItem(LEGACY_TOKEN_KEY)" not in admin_js:
+    fail("js/admin.js should delete the legacy stored token")
 
-# ----------------------------------------------------------- ids used by JS
-js = read(DOCS / "assets" / "site.js")
-used = set(re.findall(r"getElementById\(\s*[\"']([^\"']+)[\"']", js))
-present: set[str] = set()
-for page in ("index.html", "threads/index.html"):
-    present |= set(re.findall(r'\bid="([^"]+)"', read(DOCS / page)))
-missing = used - present
-if missing:
-    fail(f"site.js reads missing ids: {sorted(missing)}")
-
-# --------------------------------------------------------------------- data
-try:
-    data = json.loads(read(DOCS / "data" / "threads.json"))
-except json.JSONDecodeError as error:
-    fail(f"threads.json: {error}")
-    data = {"threads": [], "sections": [], "counts": {}}
-
-if data.get("counts", {}).get("threads") != len(data.get("threads", [])):
-    fail("threads.json: counts.threads does not match the list")
-if len(data.get("sections", [])) != 7:
-    fail("threads.json: expected 7 sections")
-for thread in data.get("threads", []):
-    if not thread.get("url", "").startswith("/t/"):
-        fail(f"thread {thread.get('n')}: bad url {thread.get('url')}")
-    elif not (DOCS / thread["url"].strip("/") / "index.html").is_file():
-        fail(f"thread {thread.get('n')}: page missing for {thread['url']}")
-    if not thread.get("title") or not thread.get("author"):
-        fail(f"thread {thread.get('n')}: empty title or author")
-
-for name in ("feed.xml", "sitemap.xml"):
-    try:
-        ET.parse(DOCS / name)
-    except ET.ParseError as error:
-        fail(f"{name}: {error}")
-
-# -------------------------------------------------------------------- report
 if problems:
     print(f"{len(problems)} problem(s):")
     for problem in problems:
         print(f"  - {problem}")
     sys.exit(1)
-print(f"ok - {len(html_files)} pages, {len(data.get('threads', []))} threads, no external assets")
+print(f"ok - {len(threads)} threads, {len(categories)} categories, {len(shop)} shop items, {len(blog)} posts")

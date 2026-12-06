@@ -1,0 +1,390 @@
+/* 75ocial admin - staff only.
+   Signs in with a GitHub token, verifies the owner, edits data/board.json and
+   commits it through the GitHub API. The token lives in sessionStorage for this
+   tab only; it is never written to the repo, a cookie or disk. */
+(() => {
+  "use strict";
+
+  const API = "https://api.github.com";
+  const REPO = "75ocial/75ocial.github.io";
+  const BRANCH = "main";
+  const FILE = "data/board.json";
+  const USER_KEY = "75ocial-admin-user";
+  const LEGACY_TOKEN_KEY = "75ocial-admin-token";
+  const SOURCE = "https://github.com/75ocial/75ocial.github.io/blob/main/js/admin.js";
+  const app = document.getElementById("admin-app");
+  const state = { token: null, user: null, isOwner: false, data: null, sha: null, tab: "threads", editing: null, saving: false };
+
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+  const slug = (value) => String(value || "item").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  const SCHEMA = {
+    threads: {
+      label: "Threads", singular: "thread", title: (item) => item.title,
+      meta: (item) => `${item.category || "?"} · ${item.date || "?"}`,
+      blank: () => ({ id: "", title: "", prefix: "Guide", category: "tutorials", author: "ovulndeveloper", date: today(), tags: [], excerpt: "", body: "", pinned: false, locked: true, vip: false }),
+      fields: [
+        { k: "title", label: "Title", type: "text", required: true },
+        { k: "prefix", label: "Prefix", type: "select", options: ["Notice", "Release", "Tool", "Guide", "Field notes", "OPSEC", "VIP"] },
+        { k: "category", label: "Category", type: "category" },
+        { k: "author", label: "Author", type: "text" },
+        { k: "date", label: "Date", type: "date" },
+        { k: "tags", label: "Tags (comma separated)", type: "tags" },
+        { k: "excerpt", label: "Excerpt", type: "textarea" },
+        { k: "body", label: "Post (markdown-lite)", type: "textarea", tall: true },
+        { k: "pinned", label: "Pinned", type: "check" },
+        { k: "locked", label: "Locked", type: "check" },
+        { k: "vip", label: "VIP / paid", type: "check" },
+      ],
+    },
+    blog: {
+      label: "Blog", singular: "post", title: (item) => item.title,
+      meta: (item) => `${item.date || "?"} · ${item.author || "?"}`,
+      blank: () => ({ id: "", title: "", date: today(), author: "ovulndeveloper", excerpt: "", body: "" }),
+      fields: [
+        { k: "title", label: "Title", type: "text", required: true },
+        { k: "date", label: "Date", type: "date" },
+        { k: "author", label: "Author", type: "text" },
+        { k: "excerpt", label: "Excerpt", type: "textarea" },
+        { k: "body", label: "Post (markdown-lite)", type: "textarea", tall: true },
+      ],
+    },
+    shop: {
+      label: "Shop", singular: "item", title: (item) => item.name,
+      meta: (item) => `$${item.price || 0} · ${item.status || "available"}`,
+      blank: () => ({ id: "", name: "", kind: "Tool", price: 0, currency: "USD", period: "", status: "available", featured: false, desc: "", includes: [], download: "" }),
+      fields: [
+        { k: "name", label: "Name", type: "text", required: true },
+        { k: "kind", label: "Kind", type: "text" },
+        { k: "price", label: "Price (USD, 0 = free)", type: "number" },
+        { k: "period", label: "Period (month, year, blank)", type: "text" },
+        { k: "status", label: "Status", type: "select", options: ["available", "soon", "free"] },
+        { k: "featured", label: "Featured", type: "check" },
+        { k: "desc", label: "Description", type: "textarea" },
+        { k: "includes", label: "Includes (one per line)", type: "lines" },
+        { k: "download", label: "Download URL (free items)", type: "text" },
+      ],
+    },
+    categories: {
+      label: "Categories", singular: "category", title: (item) => item.name,
+      meta: (item) => `${item.access || "public"} · order ${item.order || 0}`,
+      blank: () => ({ id: "", name: "", desc: "", access: "public", order: 99 }),
+      fields: [
+        { k: "name", label: "Name", type: "text", required: true },
+        { k: "id", label: "Slug (lowercase)", type: "text" },
+        { k: "desc", label: "Description", type: "textarea" },
+        { k: "access", label: "Access", type: "select", options: ["public", "paid"] },
+        { k: "order", label: "Order", type: "number" },
+      ],
+    },
+    settings: {
+      label: "Settings", singular: "settings", title: () => "Board settings",
+      meta: () => REPO,
+      blank: () => state.data.settings,
+      fields: [
+        { k: "boardName", label: "Board name", type: "text" },
+        { k: "tagline", label: "Tagline", type: "text" },
+        { k: "ownerLogin", label: "Owner GitHub login", type: "text" },
+        { k: "email", label: "Contact email", type: "text" },
+        { k: "bitcoinAddress", label: "Bitcoin address", type: "text" },
+        { k: "bitcoinNetwork", label: "Bitcoin network", type: "text" },
+        { k: "rules", label: "House rules (one per line)", type: "lines" },
+      ],
+    },
+  };
+
+  /* ------------------------------------------------------------------- api */
+  async function gh(path, options = {}) {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: "Bearer " + state.token,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+      },
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      const thrown = new Error(error.message || "HTTP " + response.status);
+      thrown.status = response.status;
+      throw thrown;
+    }
+    return response.json();
+  }
+
+  const fromB64 = (value) => new TextDecoder().decode(Uint8Array.from(atob(value.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const toB64 = (value) => {
+    const bytes = new TextEncoder().encode(value);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  };
+
+  /* ----------------------------------------------------------------- login */
+  function renderLogin(message = "") {
+    const lastUser = (() => { try { return sessionStorage.getItem(USER_KEY) || ""; } catch { return ""; } })();
+    app.innerHTML = `<div class="admin-login">
+      <div class="panel-head">Staff access <span class="badge badge-staff">GitHub only</span></div>
+      <div class="panel-body">
+        <h1>Admin panel</h1>
+        <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The token was discarded.` : "Only a GitHub account can sign in."} There is no password account and no member database - your GitHub token is the key.</p>
+        <ol>
+          <li>Open <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">fine-grained tokens</a> and create one.</li>
+          <li>Repository access: only <code>${REPO}</code>.</li>
+          <li>Permissions: <b>Contents - Read and write</b> (read-only if you only want to browse), <b>Metadata - Read</b>.</li>
+          <li>Paste it below. It is never saved.</li>
+        </ol>
+        <div class="field">
+          <label for="admin-token">GitHub token</label>
+          <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+        </div>
+        <div class="admin-actions">
+          <button class="btn btn-red" id="admin-signin" type="button">Sign in</button>
+          <button class="btn btn-ghost" id="admin-reveal" type="button">Show</button>
+        </div>
+        <p class="status-line ${message ? "err" : ""}" id="admin-message">${esc(message)}</p>
+
+        <div class="trust-box">
+          <p><b>The token is never saved.</b> Not in a cookie, not in <code>localStorage</code>, not in <code>sessionStorage</code>, not on a server. It lives in this page's memory and is gone when you reload or sign out.</p>
+          <p><b>Only your public username is kept</b>, for this tab, so the header can show who is signed in. Nothing else about you is stored.</p>
+          <p><b>Nothing is sent anywhere except GitHub.</b> The panel talks to <code>api.github.com</code> and to no other host. There is no analytics, no tracking pixel and no third-party script on this page.</p>
+          <p class="flush">Read the code before you paste a token: <a href="${SOURCE}" target="_blank" rel="noopener">js/admin.js on GitHub <span aria-hidden="true">&#8599;</span></a></p>
+        </div>
+      </div>
+    </div>`;
+    const input = document.getElementById("admin-token");
+    input.focus();
+    const go = () => {
+      const token = input.value.trim();
+      if (!token) return;
+      state.token = token;
+      input.value = "";
+      boot();
+    };
+    document.getElementById("admin-signin").addEventListener("click", go);
+    document.getElementById("admin-reveal").addEventListener("click", (event) => {
+      const shown = input.type === "text";
+      input.type = shown ? "password" : "text";
+      event.target.textContent = shown ? "Show" : "Hide";
+    });
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") go(); });
+  }
+
+  async function boot() {
+    app.innerHTML = '<div class="admin-login"><div class="panel-body"><p class="panel-note">Checking the token and loading the board...</p></div></div>';
+    try {
+      const user = await gh("/user");
+      const file = await gh(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}`);
+      const data = JSON.parse(fromB64(file.content));
+      const owner = String(data.settings?.ownerLogin || "").toLowerCase();
+      state.user = user;
+      state.isOwner = Boolean(owner) && user.login.toLowerCase() === owner;
+      state.data = data;
+      state.sha = file.sha;
+      try { sessionStorage.setItem(USER_KEY, user.login); } catch { /* private mode */ }
+      renderPanel();
+    } catch (error) {
+      state.token = null;
+      renderLogin(error.message || "Sign-in failed.");
+    }
+  }
+
+  /* ----------------------------------------------------------------- panel */
+  function renderPanel() {
+    app.innerHTML = `<div class="admin-bar">
+      <span class="admin-who">Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
+      <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
+    </div>
+    ${state.isOwner ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b> can change the board. Your username is kept for this tab; your token is not.</p></div>`}
+    <div class="admin-tabs" role="tablist">${Object.entries(SCHEMA).map(([key, schema]) => `<button class="admin-tab" role="tab" data-tab="${key}" aria-selected="${key === state.tab}" type="button">${esc(schema.label)}</button>`).join("")}</div>
+    <div class="admin-grid"><div class="admin-list" id="admin-list"></div><div class="admin-form" id="admin-form"></div></div>
+    <p class="status-line" id="admin-status" aria-live="polite"></p>`;
+    document.getElementById("admin-logout").addEventListener("click", () => {
+      try { sessionStorage.removeItem(USER_KEY); } catch { /* ignore */ }
+      state.token = null; state.user = null; state.isOwner = false; state.data = null; state.sha = null;
+      renderLogin();
+    });
+    app.querySelectorAll("[data-tab]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.tab = button.dataset.tab;
+        state.editing = null;
+        app.querySelectorAll("[data-tab]").forEach((node) => node.setAttribute("aria-selected", String(node === button)));
+        renderList();
+        renderForm();
+      });
+    });
+    renderList();
+    renderForm();
+  }
+
+  const items = () => state.tab === "settings" ? [state.data.settings] : (state.data[state.tab] || []);
+
+  function renderList() {
+    const schema = SCHEMA[state.tab];
+    const list = document.getElementById("admin-list");
+    if (state.tab === "settings") {
+      list.innerHTML = `<div class="admin-row is-active"><button type="button">Board settings</button><span class="row-meta">${esc(REPO)}</span></div>`;
+      return;
+    }
+    const rows = items();
+    list.innerHTML = `<div class="admin-row"><button type="button" id="admin-new"><b>+ New ${esc(schema.singular)}</b></button><span class="row-meta">${rows.length}</span></div>` +
+      rows.map((item) => `<div class="admin-row ${state.editing === item.id ? "is-active" : ""}">
+        <button type="button" data-edit="${esc(item.id)}">${esc(schema.title(item) || "(untitled)")}</button>
+        <span class="row-meta">${esc(schema.meta(item))}</span>
+      </div>`).join("") || '<div class="admin-empty">Empty.</div>';
+    document.getElementById("admin-new").addEventListener("click", () => {
+      state.editing = null;
+      renderForm(schema.blank());
+    });
+    list.querySelectorAll("[data-edit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const item = items().find((entry) => entry.id === button.dataset.edit);
+        state.editing = item.id;
+        renderList();
+        renderForm(item);
+      });
+    });
+  }
+
+  function fieldHtml(field, item) {
+    const value = item[field.k];
+    const id = "af-" + field.k;
+    if (field.type === "check") {
+      return `<div class="field-check"><input id="${id}" type="checkbox" data-key="${field.k}" ${value ? "checked" : ""}><label for="${id}">${esc(field.label)}</label></div>`;
+    }
+    if (field.type === "select") {
+      return `<div class="field"><label for="${id}">${esc(field.label)}</label><select id="${id}" data-key="${field.k}">${field.options.map((option) => `<option ${String(value) === option ? "selected" : ""}>${esc(option)}</option>`).join("")}</select></div>`;
+    }
+    if (field.type === "category") {
+      const options = (state.data.categories || []).map((category) => `<option value="${esc(category.id)}" ${value === category.id ? "selected" : ""}>${esc(category.name)}</option>`).join("");
+      return `<div class="field"><label for="${id}">${esc(field.label)}</label><select id="${id}" data-key="${field.k}">${options}</select></div>`;
+    }
+    if (field.type === "textarea") {
+      return `<div class="field"><label for="${id}">${esc(field.label)}</label><textarea id="${id}" class="${field.tall ? "tall" : ""}" data-key="${field.k}">${esc(value)}</textarea></div>`;
+    }
+    if (field.type === "tags") {
+      return `<div class="field"><label for="${id}">${esc(field.label)}</label><input id="${id}" type="text" data-key="${field.k}" data-array="comma" value="${esc((value || []).join(", "))}"></div>`;
+    }
+    if (field.type === "lines") {
+      return `<div class="field"><label for="${id}">${esc(field.label)}</label><textarea id="${id}" data-key="${field.k}" data-array="lines">${esc((value || []).join("\n"))}</textarea></div>`;
+    }
+    return `<div class="field"><label for="${id}">${esc(field.label)}</label><input id="${id}" type="${field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}" data-key="${field.k}" value="${esc(value)}"></div>`;
+  }
+
+  function renderForm(item) {
+    const schema = SCHEMA[state.tab];
+    const form = document.getElementById("admin-form");
+    if (state.tab === "settings") {
+      const settings = state.data.settings;
+      form.innerHTML = `<h2>Board settings</h2>${schema.fields.map((field) => fieldHtml(field, settings)).join("")}
+        <div class="admin-actions"><button class="btn btn-red" id="admin-save" type="button">Commit settings</button></div>`;
+    } else {
+      const current = item || (state.editing ? items().find((entry) => entry.id === state.editing) : null);
+      if (!current) {
+        form.innerHTML = '<h2>Nothing selected</h2><p class="panel-note">Pick an item on the left, or create a new one.</p>';
+        return;
+      }
+      form.innerHTML = `<h2>${state.editing ? "Edit" : "New"} ${esc(schema.singular)}${current.title || current.name ? ": " + esc(current.title || current.name) : ""}</h2>
+        ${schema.fields.map((field) => fieldHtml(field, current)).join("")}
+        <div class="admin-actions">
+          <button class="btn btn-red" id="admin-save" type="button" ${state.isOwner ? "" : "disabled"}>${state.editing ? "Save &amp; commit" : "Publish"}</button>
+          ${state.editing && state.isOwner ? '<button class="btn btn-ghost" id="admin-delete" type="button">Delete</button>' : ""}
+          <button class="btn btn-ghost" id="admin-cancel" type="button">Cancel</button>
+        </div>`;
+      document.getElementById("admin-delete").addEventListener("click", () => remove(state.editing));
+      document.getElementById("admin-cancel").addEventListener("click", () => { state.editing = null; renderList(); renderForm(); });
+    }
+    document.getElementById("admin-save").addEventListener("click", () => saveForm());
+  }
+
+  function readForm() {
+    const values = {};
+    document.querySelectorAll("#admin-form [data-key]").forEach((input) => {
+      const key = input.dataset.key;
+      let value;
+      if (input.type === "checkbox") value = input.checked;
+      else if (input.type === "number") value = Number(input.value) || 0;
+      else if (input.dataset.array === "comma") value = input.value.split(",").map((part) => part.trim()).filter(Boolean);
+      else if (input.dataset.array === "lines") value = input.value.split("\n").map((part) => part.trim()).filter(Boolean);
+      else value = input.value;
+      values[key] = value;
+    });
+    return values;
+  }
+
+  async function saveForm() {
+    if (state.saving) return;
+    if (!state.isOwner) { status("Read-only account: only the owner can save.", true); return; }
+    const values = readForm();
+    if (state.tab === "settings") {
+      state.data.settings = { ...state.data.settings, ...values };
+      return commit("settings: update board settings");
+    }
+    const schema = SCHEMA[state.tab];
+    const required = schema.fields.find((field) => field.required && !String(values[field.k] || "").trim());
+    if (required) {
+      status(required.label + " is required.", true);
+      return;
+    }
+    if (state.editing) {
+      const index = state.data[state.tab].findIndex((entry) => entry.id === state.editing);
+      state.data[state.tab][index] = { ...state.data[state.tab][index], ...values };
+    } else {
+      const base = values.id || slug(values.title || values.name);
+      values.id = state.data[state.tab].some((entry) => entry.id === base) ? base + "-" + Date.now().toString(36) : base;
+      state.data[state.tab].unshift(values);
+      state.editing = values.id;
+    }
+    await commit(`${schema.singular}: ${state.editing ? "update" : "add"} ${values.title || values.name || values.id}`);
+  }
+
+  async function remove(id) {
+    if (!state.isOwner) { status("Read-only account: only the owner can delete.", true); return; }
+    if (!window.confirm("Delete this entry? The change is committed to GitHub.")) return;
+    state.data[state.tab] = state.data[state.tab].filter((entry) => entry.id !== id);
+    state.editing = null;
+    await commit(`${SCHEMA[state.tab].singular}: delete ${id}`);
+  }
+
+  async function commit(message) {
+    state.saving = true;
+    status("Committing to GitHub...");
+    state.data.updated = today();
+    try {
+      const result = await gh(`/repos/${REPO}/contents/${FILE}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          message: "content: " + message,
+          content: toB64(JSON.stringify(state.data, null, 2) + "\n"),
+          sha: state.sha,
+          branch: BRANCH,
+        }),
+      });
+      state.sha = result.content.sha;
+      status("Committed " + result.commit.sha.slice(0, 7) + ". Pages will rebuild in about a minute.", false);
+      renderList();
+      renderForm(state.editing ? items().find((entry) => entry.id === state.editing) : null);
+    } catch (error) {
+      status(error.status === 409 ? "Conflict: someone else committed. Reload the page to pull the latest board." : error.message, true);
+    } finally {
+      state.saving = false;
+    }
+  }
+
+  function status(message, isError = false) {
+    const line = document.getElementById("admin-status");
+    if (!line) return;
+    line.textContent = message;
+    line.className = "status-line" + (isError ? " err" : message.startsWith("Committed") ? " ok" : "");
+  }
+
+  /* ------------------------------------------------------------------ boot */
+  // The token is never persisted. Drop the one older versions stored, then
+  // always start at the sign-in screen.
+  try { sessionStorage.removeItem(LEGACY_TOKEN_KEY); } catch { /* ignore */ }
+  renderLogin();
+})();

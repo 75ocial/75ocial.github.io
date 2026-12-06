@@ -1,65 +1,81 @@
-# 75ocial
+# 75ocial board
 
-A public board for developers and hackers. Research, tooling and field notes.
+A staff-posted forum and Bitcoin shop, as a static site. Hand-written HTML,
+CSS and JavaScript. No framework, no webfonts, no third-party requests.
 
-The forum runs on GitHub itself: every thread is an issue, every reply is a
-comment. This repository holds the site that renders them, plus the build
-script. The site is read-only: you read here, you write on GitHub.
+Live: <https://75ocial.github.io/>
 
-- Board: <https://75ocial.github.io/>
-- Threads: <https://github.com/75ocial/75ocial.github.io/issues>
-- Org: <https://github.com/75ocial>
+## Pages
 
-## How it works
+| File | Purpose |
+|---|---|
+| `index.html` | The whole public board: forum, categories, thread view, blog, shop (hash routing) |
+| `admin.html` | Staff panel: GitHub-token sign-in, owner check, CRUD for threads, blog, shop, categories and settings |
+| `login.html` | Redirect to the admin panel; there is no password login |
+| `404.html` | Not found |
+| `data/board.json` | All content: settings, categories, threads, blog, shop |
+| `css/style.css` | The design system |
+| `js/board.js` | Public rendering, search, Bitcoin payment dialog |
+| `js/admin.js` | Admin auth and commits to GitHub |
 
-```
-issue opened ──▶ label needs-review
-                      │
-        maintainer labels: published
-                      ▼
-        publish.yml ──▶ scripts/build.py
-            ├─ GET /repos/75ocial/75ocial.github.io/issues?labels=published
-            ├─ parse the issue form (Section, Tags, Post)
-            ├─ render markdown with a strict allowlist
-            ├─ write docs/t/<slug>/, docs/s/<section>/, docs/u/<login>/
-            ├─ write docs/data/threads.json, feed.xml, sitemap.xml
-            └─ commit docs/ ──▶ GitHub Pages
-```
+## Admin panel
 
-Reading needs no account. Writing needs a GitHub account, because GitHub is
-the identity layer. There are no passwords, no OAuth secrets and no database
-in this repository.
+1. Create a **fine-grained GitHub token** at
+   <https://github.com/settings/tokens?type=beta> with access to
+   `75ocial/75ocial.github.io` and **Contents: Read and write**.
+2. Open <https://75ocial.github.io/admin.html>.
+3. Paste the token. It is kept in `sessionStorage` for that tab only, verified
+   against `api.github.com/user`, and must belong to `ownerLogin` in
+   `data/board.json` (currently `ovulndeveloper`). Signing out clears it.
 
-## Layout
+Saving writes `data/board.json` through the GitHub Contents API. Every change
+is a commit, with history and rollback. Pages redeploys in about a minute.
 
-```
-.github/ISSUE_TEMPLATE/thread.yml   the composer
-.github/workflows/publish.yml       issue -> site
-.github/workflows/validate.yml      static checks on every push
-docs/                              the site (GitHub Pages, branch main, /docs)
-scripts/build.py                   renders published issues
-scripts/check_site.py              no external assets, ids, data, XML
-```
+The token is a real credential: use a fine-grained token limited to this one
+repository, never a classic token with account-wide scope, and never paste it
+into a machine you do not control.
 
-## Build locally
+## Shop
+
+- Prices are in USD, paid in **Bitcoin**. The site displays the address from
+  `settings.bitcoinAddress` and a `bitcoin:` wallet link. It never receives a
+  card, an email or a payment.
+- Set the Bitcoin address in the admin panel under **Settings**. Until it is
+  set, the shop says so and refuses to show a fake checkout.
+- Digital delivery and VIP access are manual or through a private repository.
+  Static HTML cannot enforce paid access - do not try to hide content in
+  JavaScript.
+- `js/board.js` is the only public script. It makes no network requests beyond
+  loading `data/board.json` from this origin.
+
+## Privacy model
+
+- No cookies, no analytics, no third-party scripts or fonts.
+- No account, password, email or member database on this site.
+- The public pages use no browser storage at all.
+- The admin panel **never stores the token**: it lives in memory, is sent only to `api.github.com`, and dies on reload or sign-out. Only the public GitHub username is kept, in `sessionStorage`, for the tab's header.
+- Anyone with a GitHub token can view the panel read-only; only `ownerLogin` can commit changes.
+- The only identity is GitHub's, and the only payment data is what your wallet sends - neither reaches this site.
+
+## Local preview
 
 ```sh
-python -m pip install markdown-it-py==3.0.0
-export GITHUB_TOKEN=$(gh auth token)
-python scripts/build.py
+python -m http.server 8000
+# http://localhost:8000/
+```
+
+## Checks
+
+```sh
 python scripts/check_site.py
 ```
 
-The build reads the live issues, so it needs network access and a token with
-read access to issues. `docs/` is the only output directory.
+## Content policy
 
-## House rules
-
-Original work only. No leaks, credential dumps, piracy, doxxing, live
-malware or unauthorised access. The full list is in [MODERATION.md](MODERATION.md)
-and on <https://75ocial.github.io/about/>.
+This board is for original research, tooling and field notes. It does not host
+stolen data, credentials, pirated or "nulled" software, doxxing or live
+malware. The shop sells the owner's own tools, data and services.
 
 ## Licence
 
-Site code and written content: MIT, see [LICENSE](LICENSE). Threads remain the
-property of their authors.
+MIT.
