@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" role="presentation">
+  <defs>
+    <radialGradient id="glow" cx="72%" cy="28%" r="58%">
+      <stop offset="0" stop-color="#b3261e" stop-opacity=".30"/>
+      <stop offset=".55" stop-color="#b3261e" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#b3261e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e04a3a" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#e04a3a" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#c9a227" stop-opacity=".30"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#080808" stop-opacity="1"/>
+      <stop offset=".55" stop-color="#080808" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r=".9" fill="#d9d4c8" opacity=".16"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" opacity=".4"/>
+    </pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#2e2721" stroke-width=".6" opacity=".5"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="420" fill="url(#glow)"/>
+  <rect x="340" width="860" height="420" fill="url(#grid)" opacity=".45"/>
+
+  <g opacity=".85">
+    <rect x="1006" y="124" width="174" height="106" fill="#0a0f10" stroke="#223033"/>
+    <rect x="1014" y="132" width="158" height="90" fill="#0c1415"/>
+    <path d="M1022 148h82M1022 160h122M1022 172h98M1022 184h66" stroke="#2f6f68" stroke-width="2" opacity=".55"/>
+    <rect x="1026" y="240" width="134" height="86" fill="#0a0f10" stroke="#223033"/>
+    <path d="M1034 254h62M1034 266h92M1034 278h74" stroke="#7fbf9a" stroke-width="1.6" opacity=".35"/>
+  </g>
+
+  <g>
+    <path d="M738 420c6-86 48-122 114-138l88-8c74 16 114 56 122 146z" fill="#0b0a09" stroke="#1d1815"/>
+    <path d="M840 292c-8-74 14-128 56-146 42 18 64 72 56 146z" fill="#0b0a09" stroke="#1d1815"/>
+    <path d="M842 288c-4-66 16-114 54-130 38 16 58 64 54 130" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <path d="M866 420c2-42 12-64 30-72 18 8 28 30 30 72" fill="#050505"/>
+    <ellipse cx="896" cy="238" rx="24" ry="40" fill="#050505"/>
+    <path d="M968 292c44 16 70 50 76 128" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  </g>
+
+  <rect x="690" y="110" width="280" height="310" fill="url(#dots)" opacity=".55"/>
+  <rect width="1200" height="420" fill="url(#scan)" opacity=".35"/>
+  <rect width="540" height="420" fill="url(#fade)"/>
+</svg>
