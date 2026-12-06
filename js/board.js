@@ -35,18 +35,24 @@
     </a>`;
   };
 
+  const CAT_GLYPHS = {
+    announcements: ["..1111..", ".1....1.", "1..11..1", "1.1..1.1", "1..11..1", ".1....1.", "..1111..", "....11.."],
+    releases: ["..1111..", ".1....1.", "1......1", "1.1..1.1", "1......1", ".1....1.", "..1111..", "........"],
+    tools: ["......11", ".....1.1", "....1.1.", "...1.1..", "..1.1...", ".111....", "1.1.....", "11......"],
+    tutorials: ["1111111.", "1.....1.", "1.111.1.", "1.1...1.", "1.111.1.", "1.....1.", "1111111.", "........"],
+    research: ["..111...", ".1...1..", "1.....1.", "1.....1.", "1.....1.", ".1...1..", "..111.1.", "......11"],
+    vip: ["...11...", "..1111..", ".111111.", "11111111", "11111111", ".111111.", "..1111..", "...11..."],
+    meta: ["..1111..", ".1....1.", "1..11..1", "1.1..1.1", "1.1..1.1", "1..11..1", ".1....1.", "..1111.."],
+  };
   function catIcon(slug) {
-    const [top, side, front] = CAT_COLORS[slug] || CAT_COLORS.meta;
-    return `<svg class="cat-block" width="26" height="28" viewBox="0 0 24 26" aria-hidden="true">
-      <polygon points="12,1 23,7 12,13 1,7" fill="${top}"/>
-      <polygon points="1,7 12,13 12,25 1,19" fill="${side}"/>
-      <polygon points="23,7 12,13 12,25 23,19" fill="${front}"/>
-      <polygon points="12,1 23,7 12,13 1,7" fill="none" stroke="#080808" stroke-width=".7"/>
-      <polygon points="1,7 12,13 12,25 1,19" fill="none" stroke="#080808" stroke-width=".7"/>
-      <polygon points="23,7 12,13 12,25 23,19" fill="none" stroke="#080808" stroke-width=".7"/>
-      <rect x="5" y="10" width="2" height="2" fill="#080808" opacity=".35"/>
-      <rect x="16" y="14" width="2" height="2" fill="#080808" opacity=".3"/>
-    </svg>`;
+    const palette = CAT_COLORS[slug] || CAT_COLORS.meta;
+    const rows = CAT_GLYPHS[slug] || CAT_GLYPHS.meta;
+    const rects = [];
+    rows.forEach((row, y) => [...row].forEach((char, x) => {
+      if (char !== "1") return;
+      rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${y < 3 ? palette[0] : palette[2]}"/>`);
+    }));
+    return `<svg class="cat-block" width="28" height="28" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${rects.join("")}</svg>`;
   }
   const PIXEL_BOY = {
     palette: { h: "#241c17", s: "#e0b48a", e: "#14100e", m: "#7a2c24", b: "#c96a5a", r: "#b3261e", t: "#2a2320" },
