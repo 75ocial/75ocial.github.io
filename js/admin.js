@@ -419,19 +419,31 @@
       const people = [...new Set([settings.ownerLogin, ...(settings.admins || [])].filter(Boolean))];
       const map = { ...(settings.staffAvatars || {}) };
       const profiles = { ...(settings.staffProfiles || {}) };
+      const failedAvatars = [];
       for (const login of people) {
         const person = await gh(`/users/${encodeURIComponent(login)}`);
-        const response = await fetch(person.avatar_url, { cache: "no-store" });
-        if (!response.ok) throw new Error(`Avatar for @${login}: HTTP ${response.status}`);
-        map[person.login] = await shrink(await response.blob());
-        profiles[person.login] = { public_repos: person.public_repos, followers: person.followers, created_at: person.created_at, bio: person.bio, html_url: person.html_url };
+        profiles[person.login] = {
+          public_repos: person.public_repos,
+          followers: person.followers,
+          created_at: person.created_at,
+          bio: person.bio,
+          html_url: person.html_url,
+        };
+        try {
+          const response = await fetch(person.avatar_url, { cache: "no-store" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          map[person.login] = await shrink(await response.blob());
+        } catch {
+          failedAvatars.push(person.login);
+        }
       }
       settings.staffAvatars = map;
       settings.staffProfiles = profiles;
       await commit("settings: sync the staff GitHub profiles");
+      if (failedAvatars.length) status("Profiles saved. Avatar failed for: " + failedAvatars.join(", "), true);
     } catch (error) {
       status(error.message, true);
-      if (button) { button.disabled = false; button.textContent = "Fetch staff avatars"; }
+      if (button) { button.disabled = false; button.textContent = "Sync GitHub profiles"; }
     }
   }
 
@@ -461,7 +473,7 @@
           <div class="admin-actions">
             <input id="admin-name" type="text" placeholder="github-username" autocomplete="off" spellcheck="false" aria-label="GitHub username">
             <button class="btn btn-sm" id="admin-add" type="button">Add admin</button>
-            <button class="btn btn-sm btn-ghost" id="staff-avatars" type="button">Fetch staff avatars</button>
+            <button class="btn btn-sm btn-ghost" id="staff-avatars" type="button">Sync GitHub profiles</button>
           </div>
           <p class="form-hint">This grants the admin panel. GitHub still decides who can write: invite them as a collaborator with write access in the repository settings.</p>
         </div>
