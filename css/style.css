@@ -994,3 +994,14 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   .thread-avatar, img.thread-avatar { width: 30px; height: 30px; }
   .postbit-user .avatar, .postbit-user img.avatar { width: 44px; height: 44px; border-width: 1px; }
 }
+/* ------------------------------- fix: Rook and the shop words must be visible */
+.shop-gate .gate-rook { position: relative; z-index: 5; height: 200px; margin: 0 auto -56px; }
+.shop-gate .gate-rook .px-boy { height: 150px !important; }
+.shop-gate .gate-center::before { width: 150px; height: 78px; bottom: 20px; z-index: 3; }
+.shop-gate .gate-center::after { bottom: 10px; z-index: 3; }
+.shop-gate .gate-title {
+  position: relative; z-index: 6; order: -1;
+  margin: 0 0 6px; color: var(--text); font-size: 20px;
+  text-shadow: 0 0 14px rgba(224, 74, 58, .45);
+}
+.shop-gate .gate-sub { position: relative; z-index: 6; margin-top: 10px; color: var(--muted); }
