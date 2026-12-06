@@ -1,0 +1,311 @@
+{
+  "generated": "2026-12-06T16:27:56Z",
+  "site": "https://75ocial.github.io",
+  "repo": "75ocial/75ocial.github.io",
+  "counts": {
+    "threads": 11,
+    "replies": 0,
+    "authors": 1,
+    "sections": 7
+  },
+  "sections": [
+    {
+      "slug": "announcements",
+      "name": "Announcements",
+      "desc": "What changed on the board, and why.",
+      "count": 1
+    },
+    {
+      "slug": "research",
+      "name": "Research",
+      "desc": "Findings, teardowns and sources worth keeping.",
+      "count": 2
+    },
+    {
+      "slug": "toolbox",
+      "name": "Toolbox",
+      "desc": "Tools and scripts, with the caveats that matter.",
+      "count": 3
+    },
+    {
+      "slug": "field-notes",
+      "name": "Field notes",
+      "desc": "Short observations from real work.",
+      "count": 2
+    },
+    {
+      "slug": "opsec",
+      "name": "OPSEC",
+      "desc": "Hygiene, compartmenting and threat models.",
+      "count": 1
+    },
+    {
+      "slug": "requests",
+      "name": "Requests",
+      "desc": "Ask for a tool, a dataset or a second pair of eyes.",
+      "count": 1
+    },
+    {
+      "slug": "meta",
+      "name": "Meta",
+      "desc": "How this board runs, and what it refuses.",
+      "count": 1
+    }
+  ],
+  "threads": [
+    {
+      "n": 11,
+      "title": "Three DNS habits that make investigations cheaper",
+      "prefix": "Field Notes",
+      "slug": "11-three-dns-habits-that-make-investigations-cheaper",
+      "url": "/t/11-three-dns-habits-that-make-investigations-cheaper/",
+      "section": "field-notes",
+      "section_name": "Field notes",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:44Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "DNS is cheap to query, hard to fake convincingly and full of history. Three habits that have paid off repeatedly: 1. Resolve from more than one place. Your resolver caches, filters and lies...",
+      "tags": [
+        "dns",
+        "osint",
+        "methodology"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 10,
+      "title": "masklog 0.1: pull indicators out of logs offline",
+      "prefix": "Release",
+      "slug": "10-masklog-0-1-pull-indicators-out-of-logs-offline",
+      "url": "/t/10-masklog-0-1-pull-indicators-out-of-logs-offline/",
+      "section": "toolbox",
+      "section_name": "Toolbox",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:42Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "masklog 0.1 is out: a small offline extractor for indicators in raw logs and text. It finds URLs, domains, IPv4/IPv6 addresses, hashes and email addresses, then prints them deduplicated and...",
+      "tags": [
+        "release",
+        "iocs",
+        "logs",
+        "offline"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 9,
+      "title": "Writing a thread that actually gets answered",
+      "prefix": "Guide",
+      "slug": "9-writing-a-thread-that-actually-gets-answered",
+      "url": "/t/9-writing-a-thread-that-actually-gets-answered/",
+      "section": "meta",
+      "section_name": "Meta",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:40Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "A good question is a small piece of engineering. It gives a reader everything they need to reproduce your situation without asking you three follow ups. The shape 1. What you are trying to...",
+      "tags": [
+        "writing",
+        "help",
+        "meta"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 8,
+      "title": "Looking for open sandbox comparison notes",
+      "prefix": "Request",
+      "slug": "8-looking-for-open-sandbox-comparison-notes",
+      "url": "/t/8-looking-for-open-sandbox-comparison-notes/",
+      "section": "requests",
+      "section_name": "Requests",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:39Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "I am comparing open and free tier malware sandboxes for a small lab and would rather read your notes than re run the same 20 samples everywhere. What I care about: Report quality: process...",
+      "tags": [
+        "malware",
+        "sandbox",
+        "request"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 7,
+      "title": "tools: five small utilities on one page",
+      "prefix": "Tool",
+      "slug": "7-tools-five-small-utilities-on-one-page",
+      "url": "/t/7-tools-five-small-utilities-on-one-page/",
+      "section": "toolbox",
+      "section_name": "Toolbox",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:37Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "apt 6 tools collects the small utilities we kept rewriting in different projects. One static page, no account, no network calls everything runs in your browser tab. The idea is the same as...",
+      "tags": [
+        "tools",
+        "browser",
+        "offline"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 6,
+      "title": "Compartmenting research accounts across machines",
+      "prefix": "Opsec",
+      "slug": "6-compartmenting-research-accounts-across-machines",
+      "url": "/t/6-compartmenting-research-accounts-across-machines/",
+      "section": "opsec",
+      "section_name": "OPSEC",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:34Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "One laptop with one browser is not compartmentation. It is a single point of correlation. Here is a setup that has survived my own mistakes. The rule: one identity per compartment, and a...",
+      "tags": [
+        "opsec",
+        "identity",
+        "compartments"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 5,
+      "title": "What an onion service leaks before you visit it",
+      "prefix": "Field Notes",
+      "slug": "5-what-an-onion-service-leaks-before-you-visit-it",
+      "url": "/t/5-what-an-onion-service-leaks-before-you-visit-it/",
+      "section": "field-notes",
+      "section_name": "Field notes",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:33Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "An address is not a cloak. It hides where the server is. It says nothing about you. Things that leak before you even load the page: Your browser fingerprint. Tor Browser is a hardened...",
+      "tags": [
+        "tor",
+        "privacy",
+        "network"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 4,
+      "title": "Reading a phishing kit without getting phished",
+      "prefix": "Guide",
+      "slug": "4-reading-a-phishing-kit-without-getting-phished",
+      "url": "/t/4-reading-a-phishing-kit-without-getting-phished/",
+      "section": "research",
+      "section_name": "Research",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:31Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "A phishing kit is a small web app with a big opinion about who is in danger. Read it in a disposable VM, never on a machine with a browser logged into anything. Setup Fresh VM, no shared...",
+      "tags": [
+        "phishing",
+        "malware-analysis",
+        "opsec"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 3,
+      "title": "atlas: 6,768 security resources in one index",
+      "prefix": "Tool",
+      "slug": "3-atlas-6-768-security-resources-in-one-index",
+      "url": "/t/3-atlas-6-768-security-resources-in-one-index/",
+      "section": "toolbox",
+      "section_name": "Toolbox",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:29Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "atlas is a curated index of security research resources: OSINT, threat intelligence, privacy and tooling. It currently carries 6,768 entries across ten categories, deduplicated and...",
+      "tags": [
+        "osint",
+        "threat-intel",
+        "directory"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 2,
+      "title": "A collection plan that survives contact with the target",
+      "prefix": "Guide",
+      "slug": "2-a-collection-plan-that-survives-contact-with-the-target",
+      "url": "/t/2-a-collection-plan-that-survives-contact-with-the-target/",
+      "section": "research",
+      "section_name": "Research",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:27Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "Most OSINT projects fail for a boring reason: nobody wrote down what \"done\" means before the first search. A collection plan is that note. I keep one in a plain text file next to the...",
+      "tags": [
+        "osint",
+        "methodology",
+        "collection"
+      ],
+      "replies": 0,
+      "reactions": 0
+    },
+    {
+      "n": 1,
+      "title": "Welcome to 75ocial: read freely, post with GitHub",
+      "prefix": "Announcement",
+      "slug": "1-welcome-to-75ocial-read-freely-post-with-github",
+      "url": "/t/1-welcome-to-75ocial-read-freely-post-with-github/",
+      "section": "announcements",
+      "section_name": "Announcements",
+      "author": "ovulndeveloper",
+      "initials": "OV",
+      "author_url": "/u/ovulndeveloper/",
+      "date": "2026-12-06T16:25:25Z",
+      "date_human": "6 Dec 2026",
+      "last_human": "6 Dec 2026",
+      "excerpt": "This is 75ocial : a public board for developers and hackers, built on GitHub instead of forum software. How it works Every thread is an issue in this repository. A build step renders the...",
+      "tags": [
+        "welcome",
+        "meta",
+        "house-rules"
+      ],
+      "replies": 0,
+      "reactions": 0
+    }
+  ]
+}

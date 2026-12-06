@@ -1,0 +1,65 @@
+name: New thread
+description: Start a discussion, share a tool, or ask the board for help.
+title: "[Guide] "
+labels: ["needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Read before posting.** Everything you write here is public and permanent.
+        Use a prefix in the title: `[Guide]`, `[Tool]`, `[Question]`, `[Release]`, `[Request]` or `[Meta]`.
+
+        A maintainer reviews every thread. Only threads labelled `published` appear on the site.
+        You can edit your post at any time; the site rebuilds on edit.
+
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      description: Where should this live on the board?
+      options:
+        - Research
+        - Toolbox
+        - Field notes
+        - OPSEC
+        - Requests
+        - Meta
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Optional. Three or four lowercase words, comma separated.
+      placeholder: osint, phishing, dns
+    validations:
+      required: false
+
+  - type: textarea
+    id: post
+    attributes:
+      label: Post
+      description: |
+        Markdown. Lead with the point, then the evidence.
+        Paste code in fenced blocks. Link sources. Say what you tried.
+      placeholder: |
+        What it is:
+
+        What I did:
+
+        What I found:
+
+        What to do with it:
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: House rules
+      options:
+        - label: This is my own work, or I have the right to share it. No leaks, credential dumps, piracy or doxxing.
+          required: true
+        - label: I understand this is public and that a maintainer will review it before it appears on the site.
+          required: true

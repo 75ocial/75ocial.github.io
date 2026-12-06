@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>75ocial - a public board for developers and hackers</title>
+<meta name="description" content="Research, tooling and field notes from people who take systems apart. Read freely; post with GitHub.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12100f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="75ocial">
+<meta property="og:title" content="75ocial - a public board for developers and hackers">
+<meta property="og:description" content="Research, tooling and field notes. Read freely; post with GitHub.">
+<meta property="og:url" content="https://75ocial.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://75ocial.github.io/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="75ocial" href="/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body data-root="">
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="topbar-left">public board<span class="sep">/</span>read-only</span>
+    <span class="topbar-mid"><span class="dot" aria-hidden="true"></span>GitHub-native forum</span>
+    <a class="topbar-right" href="https://github.com/75ocial">github.com/75ocial <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="/" aria-label="75ocial home">
+      <img class="brand-mark" src="/assets/mark.svg" width="36" height="36" alt="">
+      <span class="wordmark">75ocial</span>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-tag">made for hackers</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Sections">
+      <a href="/" aria-current="page">Forum</a>
+      <a href="/threads/">Threads</a>
+      <a href="/about/">About</a>
+      <a href="https://github.com/75ocial/75ocial.github.io" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn btn-red btn-sm" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">New thread</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">Public board <span aria-hidden="true">/</span> read-only site</p>
+        <h1>Read freely.<br><span class="accent">Post with GitHub.</span></h1>
+        <p class="lede">Research, tooling and field notes from people who take systems apart. Every thread is a GitHub issue; this site is the record of the ones marked <code>published</code>.</p>
+        <div class="hero-actions">
+          <a class="btn btn-red" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">Start a thread</a>
+          <a class="btn btn-ghost" href="/threads/">Browse the archive</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <dl class="board-stats" aria-label="Board statistics">
+          <div><dt>Threads</dt><dd id="stat-threads">&mdash;</dd></div>
+          <div><dt>Replies</dt><dd id="stat-replies">&mdash;</dd></div>
+          <div><dt>Authors</dt><dd id="stat-authors">&mdash;</dd></div>
+          <div><dt>Sections</dt><dd id="stat-sections">&mdash;</dd></div>
+        </dl>
+        <p class="board-updated" id="board-updated">Reading the board&hellip;</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <div class="forum">
+      <noscript><p class="panel-note">The live thread list needs JavaScript. Every thread is still readable from a section page, for example <a href="/s/research/">Research</a> or <a href="/s/toolbox/">Toolbox</a>.</p></noscript>
+      <div id="section-list" data-loading></div>
+    </div>
+
+    <aside class="rail" aria-label="Board sidebar">
+      <section class="panel">
+        <h2 class="panel-head">Latest threads <span class="live"><span class="dot" aria-hidden="true"></span>live</span></h2>
+        <div class="panel-body">
+          <ul class="mini-list" id="latest-list" data-loading><li class="panel-note">Reading&hellip;</li></ul>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-head">Board</h2>
+        <div class="panel-body">
+          <dl class="stat-list">
+            <div><dt>Reading</dt><dd>Open</dd></div>
+            <div><dt>Posting</dt><dd>GitHub</dd></div>
+            <div><dt>Hosting</dt><dd>Pages</dd></div>
+            <div><dt>Trackers</dt><dd>None</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-head">House rules</h2>
+        <div class="panel-body">
+          <ol class="rules">
+            <li>Original work only. No leaks, credentials, piracy or doxxing.</li>
+            <li>Say what you did and what you found.</li>
+            <li>Blur real targets, names and personal data.</li>
+            <li>Disagree with the argument, not the person.</li>
+          </ol>
+        </div>
+      </section>
+      <section class="panel panel-cta">
+        <h2 class="panel-head">Join the board</h2>
+        <div class="panel-body">
+          <p>You need a GitHub account to post. Reading needs nothing at all.</p>
+          <a class="btn btn-red" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">New thread <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-about">
+      <p><strong>75ocial</strong> is a public board for developers and hackers. Threads are GitHub issues; the site is a read-only rendering of the ones marked <code>published</code>.</p>
+      <p class="muted">Nothing here is an endorsement. Research responsibly and within the law.</p>
+    </div>
+    <div class="footer-links">
+      <a href="/about/">About &amp; rules</a>
+      <a href="/threads/">All threads</a>
+      <a href="https://github.com/75ocial/75ocial.github.io">Source</a>
+      <a href="/feed.xml">RSS</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>&copy; <span id="year">2026</span> 75ocial</span>
+    <span class="footer-note">set in the system serif and monospace &middot; no webfonts &middot; no analytics &middot; no trackers</span>
+  </div>
+</footer>
+
+<div class="mobile-bar" aria-label="Quick actions">
+  <a class="mb-primary" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">New thread</a>
+  <a href="/threads/">Search threads</a>
+</div>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

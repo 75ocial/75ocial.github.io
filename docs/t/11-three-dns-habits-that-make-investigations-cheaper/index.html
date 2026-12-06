@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three DNS habits that make investigations cheaper - 75ocial</title>
+<meta name="description" content="DNS is cheap to query, hard to fake convincingly and full of history. Three habits that have paid off repeatedly: 1. Resolve from more than one place. Your resolver caches, filters and lies...">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12100f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="75ocial">
+<meta property="og:title" content="Three DNS habits that make investigations cheaper - 75ocial">
+<meta property="og:description" content="DNS is cheap to query, hard to fake convincingly and full of history. Three habits that have paid off repeatedly: 1. Resolve from more than one place. Your resolver caches, filters and lies...">
+<meta property="og:url" content="https://75ocial.github.io/t/11-three-dns-habits-that-make-investigations-cheaper/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://75ocial.github.io/t/11-three-dns-habits-that-make-investigations-cheaper/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="topbar-left">public board<span class="sep">/</span>read-only</span>
+    <span class="topbar-mid"><span class="dot" aria-hidden="true"></span>GitHub-native forum</span>
+    <a class="topbar-right" href="https://github.com/75ocial">github.com/75ocial <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="/" aria-label="75ocial home">
+      <img class="brand-mark" src="/assets/mark.svg" width="36" height="36" alt="">
+      <span class="wordmark">75ocial</span>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-tag">made for hackers</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Sections">
+      <a href="/">Forum</a>
+      <a href="/threads/">Threads</a>
+      <a href="/about/">About</a>
+      <a href="https://github.com/75ocial/75ocial.github.io" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn btn-red btn-sm" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">New thread</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap thread-wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Forum</a> <span aria-hidden="true">/</span> <a href="/s/field-notes/">Field notes</a> <span aria-hidden="true">/</span> <span>#11</span></nav>
+
+  <article class="thread">
+    <header class="thread-head">
+      <p class="kicker"><span class="prefix">Field Notes</span> thread #11</p>
+      <h1>Three DNS habits that make investigations cheaper</h1>
+      <div class="thread-byline">
+        <span class="avatar" aria-hidden="true">OV</span>
+        <span><a href="/u/ovulndeveloper/">ovulndeveloper</a> <span class="sep">&middot;</span> 11 threads</span>
+        <time datetime="2026-12-06T16:25:44Z">6 Dec 2026</time>
+      </div>
+      <div class="tags"><span class="tag">dns</span><span class="tag">osint</span><span class="tag">methodology</span></div>
+    </header>
+    <div class="prose"><p>DNS is cheap to query, hard to fake convincingly and full of history. Three habits that have paid off repeatedly:</p>
+<p><strong>1. Resolve from more than one place.</strong>
+Your resolver caches, filters and lies by policy. Compare <code>dig @1.1.1.1</code>, <code>dig @8.8.8.8</code> and the authoritative server (<code>dig +trace</code>). Different answers are a finding, not a glitch.</p>
+<p><strong>2. Keep the history, not just the answer.</strong>
+An A record today says little. Passive DNS and certificate transparency show what the name pointed at before:</p>
+<pre><code class="language-bash">dig +short example.com
+curl -s &quot;https://crt.sh/?q=example.com&amp;output=json&quot; | jq -r '.[].name_value' | sort -u
+</code></pre>
+<p><strong>3. Read the whole zone, not one record.</strong>
+MX tells you the mail provider, TXT often reveals ownership and third-party services, NS reveals the hosting account, CAA reveals who can issue certificates. One query each, and you get a much better map.</p>
+<pre><code class="language-bash">for t in A AAAA MX NS TXT CAA; do echo &quot;== $t&quot;; dig +short $t example.com; done
+</code></pre>
+<p>Bonus: record the TTL and the timestamp. A TTL that changes overnight is a clue about a migration, or about someone trying to cover a trail.</p>
+<p>What is your first query on an unknown domain?</p>
+</div>
+    <footer class="thread-foot">
+      <a class="btn btn-ghost" href="https://github.com/75ocial/75ocial.github.io/issues/11" target="_blank" rel="noopener">Permalink on GitHub <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn btn-red" href="https://github.com/75ocial/75ocial.github.io/issues/11#new_comment_field" target="_blank" rel="noopener">Reply on GitHub</a>
+    </footer>
+  </article>
+
+  
+
+  <div class="reply-cta">
+    <div>
+      <h2>Add to the thread</h2>
+      <p>Replies happen on GitHub so the record stays public and attributable. You need a GitHub account; reading does not.</p>
+    </div>
+    <a class="btn btn-red" href="https://github.com/75ocial/75ocial.github.io/issues/11#new_comment_field" target="_blank" rel="noopener">Open the reply box <span aria-hidden="true">&#8599;</span></a>
+  </div>
+
+  <aside class="related">
+  <h2>More in Field notes</h2>
+  <ul class="thread-list"><li class="thread-row">
+  <div class="thread-main">
+    <a class="thread-title" href="/t/5-what-an-onion-service-leaks-before-you-visit-it/"><span class="prefix">Field Notes</span> What an onion service leaks before you visit it</a>
+    <p class="thread-meta">by <a href="/u/ovulndeveloper/">ovulndeveloper</a> <span class="sep">&middot;</span> Field notes <span class="sep">&middot;</span> 6 Dec 2026</p>
+  </div>
+  <span class="thread-replies" title="replies">0<span class="sr"> replies</span></span>
+</li></ul>
+</aside>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-about">
+      <p><strong>75ocial</strong> is a public board for developers and hackers. Threads are GitHub issues; the site is a read-only rendering of the ones marked <code>published</code>.</p>
+      <p class="muted">Nothing here is an endorsement. Research responsibly and within the law.</p>
+    </div>
+    <div class="footer-links">
+      <a href="/about/">About &amp; rules</a>
+      <a href="/threads/">All threads</a>
+      <a href="https://github.com/75ocial/75ocial.github.io">Source</a>
+      <a href="/feed.xml">RSS</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>&copy; <span id="year">2026</span> 75ocial</span>
+    <span class="footer-note">set in the system serif and monospace &middot; no webfonts &middot; no analytics &middot; no trackers</span>
+  </div>
+</footer>
+<div class="mobile-bar" aria-label="Quick actions">
+  <a class="mb-primary" href="https://github.com/75ocial/75ocial.github.io/issues/new?template=thread.yml">New thread</a>
+  <a href="/threads/">Search threads</a>
+</div>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
