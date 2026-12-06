@@ -132,23 +132,6 @@
       "vip": false
     },
     {
-      "id": "phishing-kit",
-      "title": "Reading a phishing kit without getting phished",
-      "prefix": "Guide",
-      "category": "tutorials",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "phishing",
-        "malware"
-      ],
-      "excerpt": "Disposable VM, no clipboard, no credentials. Hash first, read second, publish third.",
-      "body": "A phishing kit is a small web app with a big opinion about who is in danger. Read it in a disposable VM with no shared clipboard, no shared folders and no credentials.\n\n```bash\nsha256sum kit.zip\n7z x -p'infected' kit.zip -o kit/\nrg -n --hidden '(mail\\(|smtp|telegram|bot[0-9]{6,}|api\\.|fetch\\()' kit\n```\n\nCredential collectors usually ship the form, a mailer or a Telegram bot, and a config with the drop address. Defang every address before pasting it anywhere public.\n\nThen follow the includes: where the fields go, which user agents or countries the kit avoids, and how it redirects to the real brand afterwards. Publish the template, hashes, infrastructure and detection ideas. Never the working drop address, the kit itself or victim data.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "onion-leaks",
       "title": "What an onion service leaks before you visit it",
       "prefix": "Field notes",
