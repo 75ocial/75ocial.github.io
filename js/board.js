@@ -97,7 +97,8 @@
     if (!view) return;
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const page = parts[0] || "home";
-    if (page === "thread" && parts[1]) return renderThread(decodeURIComponent(parts[1]));
+    if (page === "thread") return renderThread(parts[1] ? decodeURIComponent(parts[1]) : "");
+    if (page === "threads") return renderThreads();
     if (page === "categories") return renderCategories();
     if (page === "blog") return renderBlog();
     if (page === "shop") return renderShop();
@@ -165,7 +166,8 @@
         <div class="table-box">
           <div class="table-title"><h2>Latest threads</h2><span class="table-count">${threads.length} total</span></div>
           <div class="thread-cols"><span>Topic</span><span>Author</span><span>Replies</span><span>Last post</span></div>
-          <ul class="thread-list" id="home-threads">${pinnedFirst([...pinned, ...rest]).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads yet.</span></li>'}</ul>
+          <ul class="thread-list" id="home-threads">${pinnedFirst([...pinned, ...rest]).slice(0, 5).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads yet.</span></li>'}</ul>
+          <a class="table-more" href="#/threads">Show all ${threads.length} threads <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="panel">
           <div class="panel-head">Recent from the blog</div>
@@ -215,6 +217,48 @@
         list.innerHTML = pinnedFirst(filtered).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">Nothing matches that.</span></li>';
       });
     }
+  }
+
+  /* -------------------------------------------------------------- all threads */
+  function renderThreads() {
+    const { threads, categories } = state.data;
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">The board</p>
+      <h1>All threads</h1>
+      <p class="lede">Every thread on the board, newest first. Filter by section or search the titles.</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="threads-filter">
+        <input id="threads-search" type="search" placeholder="Search threads, tags, authors..." autocomplete="off" aria-label="Search threads">
+        <select id="threads-category" aria-label="Filter by category">
+          <option value="">All categories</option>
+          ${categories.map((category) => `<option value="${esc(category.id)}">${esc(category.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="table-box">
+        <div class="table-title"><h2>Threads</h2><span class="table-count" id="threads-count">${threads.length} shown</span></div>
+        <div class="thread-cols"><span>Topic</span><span>Author</span><span>Replies</span><span>Last post</span></div>
+        <ul class="thread-list" id="threads-list"></ul>
+      </div>
+    </div>`;
+    const search = document.getElementById("threads-search");
+    const filter = document.getElementById("threads-category");
+    const list = document.getElementById("threads-list");
+    const count = document.getElementById("threads-count");
+    const paint = () => {
+      const query = search.value.trim().toLowerCase();
+      const category = filter.value;
+      const filtered = pinnedFirst(threads).filter((thread) => {
+        if (category && thread.category !== category) return false;
+        if (!query) return true;
+        return [thread.title, thread.author, thread.excerpt, thread.category, (thread.tags || []).join(" ")].join(" ").toLowerCase().includes(query);
+      });
+      list.innerHTML = filtered.map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">Nothing matches that.</span></li>';
+      count.textContent = `${filtered.length} of ${threads.length}`;
+    };
+    search.addEventListener("input", paint);
+    filter.addEventListener("change", paint);
+    paint();
   }
 
   /* -------------------------------------------------------------- categories */

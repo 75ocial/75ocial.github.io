@@ -166,13 +166,29 @@ h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .thread-item:hover { background: #141414; }
 .thread-main { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
 .thread-avatar { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: 0 0 auto; margin-top: 2px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--gold); font: 600 9px var(--mono); }
-.thread-title { display: block; color: var(--text); font-weight: 600; font-size: .93rem; line-height: 1.4; overflow-wrap: anywhere; }
+.thread-title { display: block; color: var(--text); font-weight: 700; font-size: .96rem; line-height: 1.4; overflow-wrap: anywhere; }
 .thread-title:hover { color: var(--red-2); text-decoration: none; }
 .thread-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 3px 0 0; color: var(--faint); font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; }
 .thread-sub a { color: var(--muted); }
 .thread-author, .thread-replies, .thread-last { text-align: right; color: var(--faint); font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; }
 .thread-author b, .thread-last b { display: block; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 9.5px; }
 .thread-replies span { display: inline-block; min-width: 22px; padding: 1px 5px; border: 1px solid var(--line-2); color: var(--muted); font-size: 9px; }
+.table-more {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-top: 1px solid var(--line);
+  color: var(--muted); font-family: var(--mono); font-size: 9px;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.table-more:hover { color: var(--red-2); text-decoration: none; background: #141414; }
+.threads-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.threads-filter input, .threads-filter select {
+  min-height: 38px; padding: 8px 11px;
+  background: var(--bg-2); border: 1px solid var(--line-2);
+  color: var(--text); font-family: var(--mono); font-size: 14px;
+}
+.threads-filter input { flex: 1 1 260px; min-width: 0; }
+.threads-filter select { flex: 0 1 200px; cursor: pointer; }
+.threads-filter input:focus, .threads-filter select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
 
 .prefix { display: inline-block; padding: 0 5px; margin-right: 4px; border: 1px solid var(--line-2); color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; line-height: 1.7; vertical-align: 1px; }
 .prefix.p-notice { border-color: var(--gold); color: var(--gold-2); }
