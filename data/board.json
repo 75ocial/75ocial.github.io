@@ -167,14 +167,6 @@
       "author": "ovulndeveloper",
       "excerpt": "Bitcoin only. No account, no card, no session to track you.",
       "body": "A cart is a session, and a session is a record of what you looked at. With a handful of items, that machinery buys nothing. Press Buy, get the address and the amount, pay from your own wallet.\n\nThe site never sees your payment details. It displays a public Bitcoin address and an amount; your wallet does the rest. Delivery is by email or a private GitHub repository, depending on the item.\n\nIf an address is ever wrong or missing, do not pay. The shop says so explicitly rather than showing a fake checkout."
-    },
-    {
-      "id": "why-github",
-      "title": "Why the board runs on GitHub",
-      "date": "2026-12-06",
-      "author": "ovulndeveloper",
-      "excerpt": "Identity, permissions, history and free hosting - without a login database.",
-      "body": "GitHub already has the hard parts: identity, permissions, history, search, an API and a mobile app. What it lacks is a readable front page and a place to put a shop. That is what this site adds.\n\nThe admin panel signs you in with a GitHub token that stays in your browser tab and is sent only to api.github.com. Saves become commits. If the site disappeared tomorrow, the data would still be in the repository.\n\nThe trade is honest: no account on this site means no password on this site, and no member data to leak."
     }
   ],
   "shop": [
