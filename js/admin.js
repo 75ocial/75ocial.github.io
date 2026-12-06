@@ -144,6 +144,7 @@
         </div>
         <div class="admin-actions">
           <button class="btn btn-red" id="admin-signin" type="button">Sign in</button>
+          <button class="btn btn-ghost" id="admin-paste" type="button">Paste</button>
           <button class="btn btn-ghost" id="admin-reveal" type="button">Show</button>
         </div>
         <p class="status-line ${message ? "err" : ""}" id="admin-message">${esc(message)}</p>
@@ -166,6 +167,16 @@
       boot();
     };
     document.getElementById("admin-signin").addEventListener("click", go);
+    document.getElementById("admin-paste").addEventListener("click", async () => {
+      try {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (!text) { document.getElementById("admin-message").textContent = "The clipboard is empty."; return; }
+        input.value = text;
+        input.focus();
+      } catch {
+        document.getElementById("admin-message").textContent = "The browser blocked clipboard access - paste with Ctrl+V instead.";
+      }
+    });
     document.getElementById("admin-reveal").addEventListener("click", (event) => {
       const shown = input.type === "text";
       input.type = shown ? "password" : "text";
