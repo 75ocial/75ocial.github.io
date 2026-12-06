@@ -787,3 +787,9 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .staff-card p { font-style: italic; color: var(--muted); }
 .staff-card .badge-staff { border-color: var(--gold); color: var(--gold-2); }
 .staff-card .card-actions { justify-content: center; }
+/* ---------------------------------------------------------------- mascots */
+.mascot-pair, .mascot-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.mascot-row { margin-bottom: 18px; }
+.px-girl { filter: drop-shadow(0 0 7px rgba(224, 160, 184, .28)); }
+.px-girl .px-smile { animation-duration: 7s; }
+.px-girl .px-eye { animation-duration: 6.5s; }

@@ -80,18 +80,33 @@
     ],
   };
 
-  function pixelBoy() {
+  function pixelSprite(sprite, label, extra = "") {
     const rects = [];
-    PIXEL_BOY.rows.forEach((row, y) => {
+    sprite.rows.forEach((row, y) => {
       [...row].forEach((char, x) => {
-        const fill = PIXEL_BOY.palette[char];
+        const fill = sprite.palette[char];
         if (!fill) return;
         const cls = char === "e" ? ' class="px-eye"' : char === "m" ? ' class="px-smile"' : "";
         rects.push(`<rect${cls} x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`);
       });
     });
-    return `<svg class="mascot-boy px-boy" viewBox="0 0 14 26" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
+    return `<svg class="mascot-boy px-boy ${extra}" viewBox="0 0 14 ${sprite.rows.length}" role="img" aria-label="${label}" shape-rendering="crispEdges">${rects.join("")}</svg>`;
   }
+
+  const PIXEL_GIRL = {
+    palette: { ...PIXEL_BOY.palette, r: "#7a4e8c", h: "#3a2a1e", p: "#e0a0b8" },
+    rows: PIXEL_BOY.rows.map((row, y) => {
+      if (y < 4 || y > 17) return row;
+      const chars = row.split("");
+      if (chars[0] === ".") { chars[0] = "h"; chars[1] = "h"; }
+      if (chars[13] === ".") { chars[13] = "h"; chars[12] = "h"; }
+      return chars.join("");
+    }),
+  };
+  PIXEL_GIRL.rows[2] = "..hhhhpphhhh..";
+
+  function pixelBoy() { return pixelSprite(PIXEL_BOY, "Rook, the board mascot"); }
+  function pixelGirl() { return pixelSprite(PIXEL_GIRL, "Mei, Rook's companion", "px-girl"); }
 
   const staffRole = (login) => {
     const settings = state.data.settings;
@@ -277,11 +292,14 @@
           <p class="kicker">Public board <span class="sep">/</span> read-only</p>
           <h1><span class="hero-name">${esc(settings.boardName || "75ocial")}</span> <span class="accent">tools, research and field notes.</span></h1>
           <p class="hero-tagline"><span class="tag-mark" aria-hidden="true"></span>Made for hackers<span class="tag-rule" aria-hidden="true"></span></p>
-          <div class="mascot">
-            ${pixelBoy()}
-            <div class="mascot-id">
-              <b>Rook</b>
-              <span>board operator &middot; always smiling</span>
+          <div class="mascot-pair">
+            <div class="mascot">
+              ${pixelBoy()}
+              <div class="mascot-id"><b>Rook</b><span>board operator &middot; always smiling</span></div>
+            </div>
+            <div class="mascot">
+              ${pixelGirl()}
+              <div class="mascot-id"><b>Mei</b><span>rook's better half</span></div>
             </div>
           </div>
         </div>
@@ -552,6 +570,12 @@
         <p>${person.role === "Owner" ? "Runs the board, the shop and the admin panel." : "Writes threads, blog posts, shop items and categories."}</p>
         <div class="card-actions"><a class="btn btn-sm btn-ghost" href="#/profile/${encodeURIComponent(person.login)}">View profile</a><a class="btn btn-sm btn-ghost" href="https://github.com/${esc(person.login)}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a></div>
       </article>`).join("")}</div>
+
+      <h2 class="pane-title">The mascots</h2>
+      <div class="mascot-row">
+        <div class="mascot">${pixelBoy()}<div class="mascot-id"><b>Rook</b><span>board operator</span></div></div>
+        <div class="mascot">${pixelGirl()}<div class="mascot-id"><b>Mei</b><span>rook's better half</span></div></div>
+      </div>
 
       <div class="privacy-note">
         <h2>Why there is no live "users online" counter</h2>
