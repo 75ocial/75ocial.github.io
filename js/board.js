@@ -48,6 +48,41 @@
       <rect x="16" y="14" width="2" height="2" fill="#080808" opacity=".3"/>
     </svg>`;
   }
+  const PIXEL_BOY = {
+    palette: { h: "#241c17", s: "#e0b48a", e: "#14100e", m: "#7a2c24", b: "#c96a5a", r: "#b3261e" },
+    rows: [
+      "....hhhhhh....",
+      "..hhhhhhhhhh..",
+      ".hhhhhhhhhhhh.",
+      ".hhhhhhhhhhhh.",
+      ".hhhhsssshhhh.",
+      ".hhsssssssshh.",
+      ".hssssssssssh.",
+      ".hsseesseessh.",
+      ".hsseesseessh.",
+      ".hssssssssssh.",
+      ".hbbssssssbbh.",
+      ".hssssmmssssh.",
+      "..hssssssssh..",
+      "..rrrrrrrrrr..",
+      "rrrrrrrrrrrrrr",
+      "rrrrrrrrrrrrrr",
+    ],
+  };
+
+  function pixelBoy() {
+    const rects = [];
+    PIXEL_BOY.rows.forEach((row, y) => {
+      [...row].forEach((char, x) => {
+        const fill = PIXEL_BOY.palette[char];
+        if (!fill) return;
+        const cls = char === "e" ? ' class="px-eye"' : char === "m" ? ' class="px-smile"' : "";
+        rects.push(`<rect${cls} x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`);
+      });
+    });
+    return `<svg class="mascot-boy px-boy" viewBox="0 0 14 16" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
+  }
+
   const threadUrl = (thread) => `#/thread/${encodeURIComponent(thread.id)}`;
   const pinnedFirst = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
 
@@ -183,32 +218,7 @@
           <h1><span class="hero-name">${esc(settings.boardName || "75ocial")}</span> <span class="accent">tools, research and field notes.</span></h1>
           <p class="hero-tagline"><span class="tag-mark" aria-hidden="true"></span>Made for hackers<span class="tag-rule" aria-hidden="true"></span></p>
           <div class="mascot">
-            <svg class="mascot-boy" viewBox="0 0 64 64" role="img" aria-label="Rook, the board mascot">
-              <circle class="boy-glow" cx="32" cy="33" r="27"/>
-              <g class="boy">
-                <path class="boy-hood" d="M8 64c1-14 11-21 24-21s23 7 24 21z"/>
-                <path class="boy-hood-2" d="M23 47c2 5 5 7 9 7s7-2 9-7"/>
-                <rect class="boy-skin" x="27" y="40" width="10" height="9"/>
-                <ellipse class="boy-skin" cx="32" cy="29" rx="15" ry="16"/>
-                <circle class="boy-skin" cx="17" cy="31" r="3"/>
-                <circle class="boy-skin" cx="47" cy="31" r="3"/>
-                <path class="boy-hair" d="M16 27c0-11 7-18 16-18s16 7 16 18c-1-3-3-5-5-6-1 3-4 4-8 4-5 0-9-1-11-4-2 1-5 3-8 6z"/>
-                <path class="boy-hair" d="M22 13c4-4 12-5 17-1-3 0-5 1-7 3-3-2-7-2-10-2z"/>
-                <path class="boy-brow" d="M22 24.5c1.5-1 4-1 5.5 0M36.5 24.5c1.5-1 4-1 5.5 0"/>
-                <g class="boy-eyes">
-                  <ellipse cx="26" cy="29.5" rx="2.3" ry="2.8"/>
-                  <ellipse cx="38" cy="29.5" rx="2.3" ry="2.8"/>
-                  <circle class="boy-eye-light" cx="26.8" cy="28.6" r=".7"/>
-                  <circle class="boy-eye-light" cx="38.8" cy="28.6" r=".7"/>
-                </g>
-                <path class="boy-nose" d="M32 31.5v2.5"/>
-                <path class="boy-smile" d="M25.5 37.5c2 3 4.5 4.5 6.5 4.5s4.5-1.5 6.5-4.5"/>
-                <circle class="boy-blush" cx="21" cy="35" r="2.1"/>
-                <circle class="boy-blush" cx="43" cy="35" r="2.1"/>
-                <path class="boy-zip" d="M32 48v9"/>
-                <path class="boy-string" d="M27 48l-2 6M37 48l2 6"/>
-              </g>
-            </svg>
+            ${pixelBoy()}
             <div class="mascot-id">
               <b>Rook</b>
               <span>board operator &middot; always smiling</span>

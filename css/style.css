@@ -579,3 +579,10 @@ h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .boy-eye-light { fill: #fff; opacity: .9; }
 .boy-nose { fill: none; stroke: #b98a68; stroke-width: 1.2; stroke-linecap: round; }
 .boy-string { fill: none; stroke: #7c1a14; stroke-width: 1.4; stroke-linecap: round; }
+/* ------------------------------------------------------- pixel Rook */
+.px-boy { shape-rendering: crispEdges; filter: drop-shadow(0 0 6px rgba(179, 38, 30, .35)); animation: boy-bob 6s ease-in-out infinite; }
+.px-eye { transform-box: fill-box; transform-origin: center; animation: px-blink 5.5s infinite; }
+.px-smile { transform-box: fill-box; transform-origin: center top; animation: px-smile 6s ease-in-out infinite; }
+@keyframes px-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
+@keyframes px-smile { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.6); } }
+@media (prefers-reduced-motion: reduce) { .px-boy, .px-eye, .px-smile { animation: none; } }
