@@ -196,7 +196,7 @@
   /* ----------------------------------------------------------------- panel */
   function renderPanel() {
     app.innerHTML = `<div class="admin-bar">
-      <span class="admin-who">Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
+      <span class="admin-who">${state.data.settings.staffAvatar ? `<img class="admin-avatar" src="${state.data.settings.staffAvatar}" alt="">` : ""}Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
       <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
     </div>
     ${state.isOwner ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b> can change the board. Your username is kept for this tab; your token is not.</p></div>`}
@@ -275,13 +275,72 @@
     return `<div class="field"><label for="${id}">${esc(field.label)}</label><input id="${id}" type="${field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}" data-key="${field.k}" value="${esc(value)}"></div>`;
   }
 
+  function shrink(blob, size = 96) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext("2d");
+          const side = Math.min(image.width, image.height);
+          context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
+          resolve(canvas.toDataURL("image/webp", 0.82));
+        };
+        image.onerror = () => reject(new Error("Could not read that avatar."));
+        image.src = String(reader.result);
+      };
+      reader.onerror = () => reject(new Error("Could not read that avatar."));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function setAvatarFromGitHub() {
+    const button = document.getElementById("avatar-fetch");
+    if (button) { button.disabled = true; button.textContent = "Fetching..."; }
+    try {
+      const response = await fetch(state.user.avatar_url, { cache: "no-store" });
+      if (!response.ok) throw new Error("Avatar request failed: HTTP " + response.status);
+      const dataUrl = await shrink(await response.blob());
+      state.data.settings.staffAvatar = dataUrl;
+      await commit("settings: set the staff icon from the GitHub avatar");
+    } catch (error) {
+      status(error.message, true);
+      if (button) { button.disabled = false; button.textContent = "Use my GitHub avatar"; }
+    }
+  }
+
   function renderForm(item) {
     const schema = SCHEMA[state.tab];
     const form = document.getElementById("admin-form");
     if (state.tab === "settings") {
       const settings = state.data.settings;
+      const preview = settings.staffAvatar
+        ? `<img src="${settings.staffAvatar}" alt="Staff icon preview">`
+        : `<span>${esc(String(state.user?.login || "75").slice(0, 2).toUpperCase())}</span>`;
       form.innerHTML = `<h2>Board settings</h2>${schema.fields.map((field) => fieldHtml(field, settings)).join("")}
-        <div class="admin-actions"><button class="btn btn-red" id="admin-save" type="button">Commit settings</button></div>`;
+        <div class="field">
+          <label>Staff icon</label>
+          <div class="avatar-setting">
+            <span class="avatar-preview" id="avatar-preview">${preview}</span>
+            <div class="admin-actions">
+              ${state.isOwner ? '<button class="btn btn-sm" id="avatar-fetch" type="button">Use my GitHub avatar</button>' : ""}
+              ${state.isOwner && settings.staffAvatar ? '<button class="btn btn-sm btn-ghost" id="avatar-clear" type="button">Remove</button>' : ""}
+            </div>
+          </div>
+          <p class="form-hint">Fetched from GitHub once, resized to 96 px and stored in board.json. Visitors load it from this site, never from GitHub.</p>
+        </div>
+        <div class="admin-actions"><button class="btn btn-red" id="admin-save" type="button" ${state.isOwner ? "" : "disabled"}>Commit settings</button></div>`;
+      if (state.isOwner) {
+        document.getElementById("avatar-fetch").addEventListener("click", setAvatarFromGitHub);
+        const clear = document.getElementById("avatar-clear");
+        if (clear) clear.addEventListener("click", () => {
+          delete state.data.settings.staffAvatar;
+          commit("settings: remove the staff icon");
+        });
+      }
     } else {
       const current = item || (state.editing ? items().find((entry) => entry.id === state.editing) : null);
       if (!current) {

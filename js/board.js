@@ -83,6 +83,13 @@
     return `<svg class="mascot-boy px-boy" viewBox="0 0 14 16" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
   }
 
+  const avatarMarkup = (login, cls = "thread-avatar") => {
+    const stored = state.data.settings.staffAvatar;
+    return stored
+      ? `<img class="${cls}" src="${esc(stored)}" alt="" width="30" height="30">`
+      : `<span class="${cls}" aria-hidden="true">${esc(initials(login))}</span>`;
+  };
+
   const threadUrl = (thread) => `#/thread/${encodeURIComponent(thread.id)}`;
   const pinnedFirst = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
 
@@ -194,7 +201,7 @@
     ].join("");
     return `<li class="thread-item">
       <div class="thread-main">
-        <span class="thread-avatar" aria-hidden="true">${esc(initials(thread.author))}</span>
+        ${avatarMarkup(thread.author)}
         <div>
           <a class="thread-title" href="${threadUrl(thread)}">${thread.prefix ? `<span class="prefix ${prefixClass(thread.prefix)}">${esc(thread.prefix)}</span>` : ""}${esc(thread.title)}</a>
           <p class="thread-sub">${badges}${(thread.tags || []).slice(0, 3).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}<a href="#/categories">${esc(category.name)}</a></p>
@@ -397,7 +404,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/categories">${esc(category.name)}</a> <span class="sep">/</span> <span>${esc(thread.id)}</span></nav>
       <article class="postbit">
         <div class="postbit-user">
-          <span class="avatar" aria-hidden="true">${esc(initials(thread.author))}</span>
+          ${avatarMarkup(thread.author, "avatar")}
           <span class="user-name">${esc(thread.author)}</span>
           <span class="user-rank">Staff</span>
           <dl><div><dt>Posts</dt><dd>${state.data.threads.filter((item) => item.author === thread.author).length}</dd></div><div><dt>Joined</dt><dd>2026</dd></div></dl>
