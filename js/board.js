@@ -17,6 +17,28 @@
   };
   const cat = (id) => (state.data.categories || []).find((c) => c.id === id) || { name: id, desc: "" };
   const prefixClass = (prefix) => "p-" + String(prefix || "").toLowerCase().replace(/[^a-z]+/g, "-");
+  const CAT_COLORS = {
+    announcements: ["#e05a48", "#8f2b21", "#b3261e"],
+    releases: ["#7fd18b", "#2f6f46", "#4f9e5a"],
+    tools: ["#e6c765", "#8a6a1c", "#c9a227"],
+    tutorials: ["#7fa7c9", "#2f4f6f", "#4f7ea0"],
+    research: ["#b58ad0", "#5a3a70", "#7a4e8c"],
+    vip: ["#f0cc86", "#7a5a22", "#c9a227"],
+    meta: ["#9aa0a6", "#4a4f54", "#6b7075"],
+  };
+  function catIcon(slug) {
+    const [top, side, front] = CAT_COLORS[slug] || CAT_COLORS.meta;
+    return `<svg class="cat-block" width="26" height="28" viewBox="0 0 24 26" aria-hidden="true">
+      <polygon points="12,1 23,7 12,13 1,7" fill="${top}"/>
+      <polygon points="1,7 12,13 12,25 1,19" fill="${side}"/>
+      <polygon points="23,7 12,13 12,25 23,19" fill="${front}"/>
+      <polygon points="12,1 23,7 12,13 1,7" fill="none" stroke="#080808" stroke-width=".7"/>
+      <polygon points="1,7 12,13 12,25 1,19" fill="none" stroke="#080808" stroke-width=".7"/>
+      <polygon points="23,7 12,13 12,25 23,19" fill="none" stroke="#080808" stroke-width=".7"/>
+      <rect x="5" y="10" width="2" height="2" fill="#080808" opacity=".35"/>
+      <rect x="16" y="14" width="2" height="2" fill="#080808" opacity=".3"/>
+    </svg>`;
+  }
   const threadUrl = (thread) => `#/thread/${encodeURIComponent(thread.id)}`;
   const pinnedFirst = (list) => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
 
@@ -99,6 +121,7 @@
     const page = parts[0] || "home";
     if (page === "thread") return renderThread(parts[1] ? decodeURIComponent(parts[1]) : "");
     if (page === "threads") return renderThreads();
+    if (page === "category" && parts[1]) return renderCategory(decodeURIComponent(parts[1]));
     if (page === "categories") return renderCategories();
     if (page === "blog") return renderBlog();
     if (page === "shop") return renderShop();
@@ -267,20 +290,46 @@
     view.innerHTML = `<div class="wrap page-head">
       <p class="kicker">The index</p>
       <h1>Categories</h1>
-      <p class="lede">Every section on the board. Paid sections show a lock; their content lives in the private archive, not in this page.</p>
+      <p class="lede">Pick a room. Each tile is one section; the threads are one click away.</p>
     </div>
     <div class="wrap page-body">
       <div class="cat-grid">${categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((category) => {
-        const items = threads.filter((thread) => thread.category === category.id);
-        return `<section class="cat-card" id="c-${esc(category.id)}">
-          <div class="cat-head">
-            <span class="cat-icon" aria-hidden="true">${category.access === "paid" ? "&#9679;" : "&#9632;"}</span>
-            <div><h2 class="cat-name">${esc(category.name)}</h2><p class="cat-desc">${esc(category.desc)}</p></div>
-            <span class="cat-count">${items.length}</span>
-          </div>
-          <div class="cat-body">${items.slice(0, 5).map((thread) => `<div class="cat-thread"><a href="${threadUrl(thread)}">${esc(thread.title)}</a><span>${esc(date(thread.date))}</span></div>`).join("") || '<p class="panel-note">No threads yet.</p>'}</div>
-        </section>`;
+        const count = threads.filter((thread) => thread.category === category.id).length;
+        return `<a class="cat-card" href="#/category/${encodeURIComponent(category.id)}">
+          <span class="cat-icon">${catIcon(category.id)}</span>
+          <span class="cat-info">
+            <span class="cat-name">${esc(category.name)}</span>
+            <span class="cat-desc">${esc(category.desc)}</span>
+          </span>
+          <span class="cat-count">${count}<span class="sr"> threads</span></span>
+        </a>`;
       }).join("")}</div>
+      <p class="back-link"><a href="#/">← Back to the forum</a></p>
+    </div>`;
+  }
+
+  function renderCategory(id) {
+    const category = state.data.categories.find((item) => item.id === id);
+    if (!category) {
+      view.innerHTML = `<div class="wrap page-body"><div class="notice"><h1>Category not found</h1><p><a href="#/categories">All categories</a></p></div></div>`;
+      return;
+    }
+    const items = pinnedFirst(state.data.threads.filter((thread) => thread.category === id));
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker"><a href="#/categories">Categories</a> <span aria-hidden="true">/</span> section</p>
+      <div class="cat-view-head">
+        <span class="cat-icon">${catIcon(id)}</span>
+        <h1>${esc(category.name)}</h1>
+      </div>
+      <p class="lede">${esc(category.desc)}</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="table-box">
+        <div class="table-title"><h2>Threads in this section</h2><span class="table-count">${items.length} threads</span></div>
+        <div class="thread-cols"><span>Topic</span><span>Author</span><span>Replies</span><span>Last post</span></div>
+        <ul class="thread-list">${items.map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads in this section yet.</span></li>'}</ul>
+      </div>
+      <p class="back-link"><a href="#/categories">← All categories</a></p>
     </div>`;
   }
 
