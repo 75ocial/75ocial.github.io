@@ -132,23 +132,6 @@
       "vip": false
     },
     {
-      "id": "collection-plan",
-      "title": "A collection plan that survives contact",
-      "prefix": "Guide",
-      "category": "tutorials",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "osint",
-        "methodology"
-      ],
-      "excerpt": "One question per line, the source, the artifact, a confidence level and the gap.",
-      "body": "Most OSINT projects fail for a boring reason: nobody wrote down what done means before the first search.\n\n```\nQUESTION  | who owns the domain registered in 2019?\nSOURCE    | rdap, dns, certificate transparency, archive.org\nARTIFACT  | exact URL, UTC timestamp, sha256 of the saved file\nCONFIDENCE| confirmed / probable / single-source\nGAP       | what would change my mind\n```\n\nOne question per line. Save the raw artifact, not your memory of it. Timestamp in UTC and hash the file. Write the gap before the next search. Keep observation and inference in separate columns.\n\nAt the end the plan is the write-up outline: question, source, artifact, finding, gap.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "phishing-kit",
       "title": "Reading a phishing kit without getting phished",
       "prefix": "Guide",
