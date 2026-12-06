@@ -827,3 +827,19 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .gate-mascots { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 2px 0 8px; }
 .gate-mascots .px-boy { height: 118px !important; width: auto !important; }
 @media (max-width: 700px) { .gate-mascots .px-boy { height: 90px !important; } }
+/* ------------------------------------------------------- crazy gate backdrop */
+.gate-mascots { position: relative; padding: 14px 0 8px; overflow: hidden; }
+.gate-mascots::before {
+  content: ""; position: absolute; inset: -60px -10px; z-index: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(179, 38, 30, .2) 0deg 10deg, rgba(201, 162, 39, .1) 10deg 20deg, transparent 20deg 30deg);
+  animation: gate-spin 22s linear infinite; opacity: .7;
+}
+.gate-mascots::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(circle at 50% 62%, transparent 28%, var(--panel) 76%);
+}
+.gate-mascots .px-boy { position: relative; z-index: 2; height: 132px !important; animation: boy-bob 6s ease-in-out infinite, gate-glow 3.5s ease-in-out infinite; }
+.gate-mascots .px-girl { animation-duration: 7s, 4.2s; }
+@keyframes gate-spin { to { transform: rotate(360deg); } }
+@keyframes gate-glow { 50% { filter: drop-shadow(0 0 12px rgba(224, 74, 58, .6)); } }
+@media (prefers-reduced-motion: reduce) { .gate-mascots::before, .gate-mascots .px-boy { animation: none; } }

@@ -149,14 +149,7 @@
           <button class="btn btn-ghost" id="admin-reveal" type="button">Show</button>
         </div>
         <p class="status-line ${message ? "err" : ""}" id="admin-message">${esc(message)}</p>
-
-        <div class="trust-box">
-          <p><b>The key is never saved.</b> Not in a cookie, not in <code>localStorage</code>, not in <code>sessionStorage</code>, not on a server. It lives in this page's memory and is gone when you reload or sign out.</p>
-          <p><b>Only your public username is kept</b>, for this tab, so the header can show who is signed in. Nothing else about you is stored.</p>
-          <p><b>Nothing is sent anywhere except GitHub.</b> The panel talks to <code>api.github.com</code> and to no other host. There is no analytics, no tracking pixel and no third-party script on this page.</p>
-          <p class="flush">Read the code before you enter a key: <a href="${SOURCE}" target="_blank" rel="noopener">js/admin.js on GitHub <span aria-hidden="true">&#8599;</span></a></p>
-        </div>
-      </div>
+</div>
     </div>`;
     const input = document.getElementById("admin-token");
     input.focus();
