@@ -698,3 +698,25 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   .gate-rook .px-boy { width: 64px; height: 64px; }
   .gate-title { font-size: 11px; letter-spacing: .18em; }
 }
+/* ---------------------------------------------------- gate detail + feelings */
+.shop-gate { position: relative; }
+.gate-roof { position: relative; }
+.gate-roof::before { content: ""; position: absolute; left: 12%; right: 12%; top: -16px; height: 16px; background: linear-gradient(180deg, #b3261e, #7c1a14); clip-path: polygon(8% 100%, 0 0, 100% 0, 92% 100%); border-bottom: 2px solid var(--gold); }
+.gate-plaque { display: grid; place-items: center; width: 120px; height: 26px; margin: -1px auto 0; background: #1a0f0c; border: 2px solid var(--gold); color: var(--gold-2); font: 700 12px var(--mono); letter-spacing: .2em; }
+.shop-gate::before, .shop-gate::after { content: ""; position: absolute; top: 64px; width: 18px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #e04a3a, #7c1a14); box-shadow: 0 0 14px rgba(224, 74, 58, .45); }
+.shop-gate::before { left: calc(50% - 215px); }
+.shop-gate::after { right: calc(50% - 215px); }
+.gate-rook { position: relative; transition: filter .25s ease; }
+.gate-rook .px-smile, .gate-rook .px-eye { transition: transform .25s ease, opacity .25s ease; }
+.gate-rook[data-mood="happy"] { filter: drop-shadow(0 0 12px rgba(224, 74, 58, .55)) saturate(1.15); }
+.gate-rook[data-mood="happy"] .px-smile { animation: none; transform: scaleY(2.1); }
+.gate-rook[data-mood="happy"] .px-eye { animation: none; transform: scaleY(.55); }
+.gate-rook[data-mood="sad"] { filter: saturate(.7); }
+.gate-rook[data-mood="sad"] .px-smile { animation: none; transform: scaleY(.35); }
+.gate-rook[data-mood="sad"] .px-eye { animation: none; opacity: .55; }
+.rook-bag { position: absolute; right: 2px; bottom: 10px; animation: bag-bob 3s ease-in-out infinite; }
+@keyframes bag-bob { 50% { transform: translateY(-2px) rotate(-4deg); } }
+.product-banner { display: flex; align-items: center; justify-content: center; height: 64px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(135deg, rgba(179, 38, 30, .18) 0 10px, rgba(201, 162, 39, .07) 10px 20px), linear-gradient(120deg, #1a0f0c, #0d0b0a); }
+.product-banner span { color: rgba(236, 231, 220, .7); font: 700 26px var(--mono); text-shadow: 0 0 18px rgba(224, 74, 58, .6); }
+@media (max-width: 700px) { .shop-gate::before { left: 6px; } .shop-gate::after { right: 6px; } }
+@media (prefers-reduced-motion: reduce) { .rook-bag { animation: none; } }

@@ -598,10 +598,20 @@
       <h1 class="sr">75ocial shop</h1>
       <div class="shop-gate">
         <div class="gate-roof" aria-hidden="true"></div>
+        <div class="gate-plaque" aria-hidden="true">75</div>
         <div class="gate-frame">
           <span class="gate-post" aria-hidden="true"></span>
           <div class="gate-center">
-            <div class="blog-rook gate-rook" aria-hidden="true"><span class="rook-ring"></span><span class="rook-ring rook-ring-2"></span>${pixelBoy()}</div>
+            <div class="blog-rook gate-rook" id="gate-rook" data-mood="sad" aria-hidden="true">
+              <span class="rook-ring"></span><span class="rook-ring rook-ring-2"></span>
+              ${pixelBoy()}
+              <svg class="rook-bag" viewBox="0 0 20 18" width="26" height="24" aria-hidden="true">
+                <rect x="2" y="6" width="16" height="11" fill="#8a6a1c" stroke="#241c17"/>
+                <rect x="2" y="6" width="16" height="3" fill="#c9a227"/>
+                <path d="M7 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#c9a227" stroke-width="1.6"/>
+                <rect x="9" y="10" width="2" height="4" fill="#e6c765"/>
+              </svg>
+            </div>
             <p class="gate-title">75ocial <span>shop</span></p>
             <p class="gate-sub">${address ? "Bitcoin accepted" : "Checkout soon"} &middot; no cart &middot; no account</p>
           </div>
@@ -614,6 +624,7 @@
         <p class="panel-note flush"><span class="badge ${address ? "badge-free" : "badge-vip"}">${address ? "Bitcoin accepted" : "Checkout soon"}</span> ${address ? `<code>${esc(address)}</code>` : "The owner has not added a Bitcoin address yet. Free items still work."}</p>
       </div></div>
       <div class="shop-grid">${shop.map((product) => `<article class="product${product.featured ? " is-featured" : ""}" id="p-${esc(product.id)}">
+        <div class="product-banner" aria-hidden="true"><span>${esc(String(product.kind || "item").slice(0, 1).toUpperCase())}</span></div>
         <div class="product-head"><h2>${esc(product.name)}</h2><span class="product-kind">${esc(product.kind)}</span></div>
         <div class="product-body">
           <p class="product-desc">${esc(product.desc)}</p>
@@ -633,6 +644,17 @@
     view.querySelectorAll("[data-buy]").forEach((button) => {
       button.addEventListener("click", () => openPay(button.dataset.buy));
     });
+    const rook = document.getElementById("gate-rook");
+    if (rook) {
+      view.querySelectorAll(".product").forEach((card) => {
+        const happy = () => rook.setAttribute("data-mood", "happy");
+        const sad = () => rook.setAttribute("data-mood", "sad");
+        card.addEventListener("mouseenter", happy);
+        card.addEventListener("mouseleave", sad);
+        card.addEventListener("focusin", happy);
+        card.addEventListener("focusout", sad);
+      });
+    }
   }
 
   function openPay(id) {
