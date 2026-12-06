@@ -211,18 +211,23 @@
     },
     {
       "id": "custom-setup",
-      "name": "Custom research setup",
+      "name": "Custom Dark Web setup",
       "kind": "Service",
-      "price": 120,
+      "price": 50,
       "currency": "USD",
       "status": "soon",
-      "featured": false,
+      "featured": true,
       "desc": "A hardened VM, Tor-only workflow and a written threat model for your case.",
       "includes": [
         "One session",
-        "Written setup notes",
-        "Scope agreed first"
-      ]
+        "Written setup",
+        "Scope agreed first",
+        "Website",
+        "custom .onion with starting 4-6 with your name",
+        "custom panel to update"
+      ],
+      "period": "1 MONTH",
+      "download": ""
     }
   ]
 }
