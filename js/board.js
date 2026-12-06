@@ -182,6 +182,33 @@
           <p class="kicker">Public board <span class="sep">/</span> read-only</p>
           <h1><span class="hero-name">${esc(settings.boardName || "75ocial")}</span> <span class="accent">tools, research and field notes.</span></h1>
           <p class="hero-tagline"><span class="tag-mark" aria-hidden="true"></span>Made for hackers<span class="tag-rule" aria-hidden="true"></span></p>
+          <div class="mascot">
+            <svg class="mascot-boy" viewBox="0 0 64 64" role="img" aria-label="Rook, the board mascot">
+              <circle class="boy-glow" cx="32" cy="32" r="27"/>
+              <g class="boy">
+                <path class="boy-hood" d="M9 63c1-14 10-20 23-20s22 6 23 20z"/>
+                <path class="boy-hood-2" d="M23 46c2 5 5 7 9 7s7-2 9-7"/>
+                <rect class="boy-skin" x="27" y="41" width="10" height="8"/>
+                <ellipse class="boy-skin" cx="32" cy="29" rx="15" ry="16"/>
+                <circle class="boy-skin" cx="17" cy="30" r="3"/>
+                <circle class="boy-skin" cx="47" cy="30" r="3"/>
+                <path class="boy-hair" d="M17 26c0-10 7-16 15-16s15 6 15 16c-2-5-5-7-8-7-2 4-8 6-14 5-3 0-6 1-8 2z"/>
+                <g class="boy-eyes">
+                  <ellipse cx="26" cy="30" rx="2.1" ry="2.6"/>
+                  <ellipse cx="38" cy="30" rx="2.1" ry="2.6"/>
+                </g>
+                <path class="boy-brow" d="M23 25h6M35 25h6"/>
+                <path class="boy-smile" d="M26 37q6 6 12 0"/>
+                <circle class="boy-blush" cx="22" cy="35" r="2"/>
+                <circle class="boy-blush" cx="42" cy="35" r="2"/>
+                <path class="boy-zip" d="M32 48v9"/>
+              </g>
+            </svg>
+            <div class="mascot-id">
+              <b>Rook</b>
+              <span>board operator &middot; always smiling</span>
+            </div>
+          </div>
           <p class="lede">A staff-posted board for developers and hackers. Read everything without an account. Posting, the shop and the archive are managed from one admin panel.</p>
         </div>
         <div class="hero-side">
