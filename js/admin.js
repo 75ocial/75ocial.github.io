@@ -134,7 +134,7 @@
       <div class="panel-body">
         <div class="gate-mascots" aria-hidden="true">${window.mascotBoy ? window.mascotBoy() : ""}${window.mascotGirl ? window.mascotGirl() : ""}</div>
         <h1>Staff gate</h1>
-        <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The key was discarded.` : "Only a GitHub account can enter."} There is no password account and no member database.</p>
+        <p>${lastUser ? `Last session: <b>@${esc(lastUser)}</b>. The key was discarded.` : "Staff only."} There is no password account and no member database.</p>
         <div class="login-talk" aria-label="Rook and Mei">
           <p><b>Rook</b> This is not your place. Go back to the board.</p>
           <p class="mei"><b>Mei</b> Staff only. Whatever you type here is never saved.</p>
