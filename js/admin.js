@@ -335,6 +335,27 @@
     }
   }
 
+  async function fetchStaffAvatars() {
+    const button = document.getElementById("staff-avatars");
+    if (button) { button.disabled = true; button.textContent = "Fetching..."; }
+    try {
+      const settings = state.data.settings;
+      const people = [...new Set([settings.ownerLogin, ...(settings.admins || [])].filter(Boolean))];
+      const map = { ...(settings.staffAvatars || {}) };
+      for (const login of people) {
+        const person = await gh(`/users/${encodeURIComponent(login)}`);
+        const response = await fetch(person.avatar_url, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Avatar for @${login}: HTTP ${response.status}`);
+        map[person.login] = await shrink(await response.blob());
+      }
+      settings.staffAvatars = map;
+      await commit("settings: refresh the staff avatars");
+    } catch (error) {
+      status(error.message, true);
+      if (button) { button.disabled = false; button.textContent = "Fetch staff avatars"; }
+    }
+  }
+
   function renderForm(item) {
     const schema = SCHEMA[state.tab];
     const form = document.getElementById("admin-form");
@@ -357,10 +378,11 @@
         </div>
         <div class="field">
           <label>Staff access (GitHub usernames)</label>
-          <ul class="staff-list">${(settings.admins || []).map((name) => `<li><code>@${esc(name)}</code><button class="btn btn-sm btn-ghost" type="button" data-remove-admin="${esc(name)}">Remove</button></li>`).join("") || '<li class="panel-note">Only the owner.</li>'}</ul>
+          <ul class="staff-list">${(settings.admins || []).map((name) => `<li>${(settings.staffAvatars || {})[name] ? `<img class="staff-mini" src="${settings.staffAvatars[name]}" alt="">` : ""}<code>@${esc(name)}</code><button class="btn btn-sm btn-ghost" type="button" data-remove-admin="${esc(name)}">Remove</button></li>`).join("") || '<li class="panel-note">Only the owner.</li>'}</ul>
           <div class="admin-actions">
             <input id="admin-name" type="text" placeholder="github-username" autocomplete="off" spellcheck="false" aria-label="GitHub username">
             <button class="btn btn-sm" id="admin-add" type="button">Add admin</button>
+            <button class="btn btn-sm btn-ghost" id="staff-avatars" type="button">Fetch staff avatars</button>
           </div>
           <p class="form-hint">This grants the admin panel. GitHub still decides who can write: invite them as a collaborator with write access in the repository settings.</p>
         </div>
@@ -373,6 +395,7 @@
           commit("settings: remove the staff icon");
         });
         document.getElementById("admin-add").addEventListener("click", addAdmin);
+        document.getElementById("staff-avatars").addEventListener("click", fetchStaffAvatars);
         document.querySelectorAll("[data-remove-admin]").forEach((button) => {
           button.addEventListener("click", () => {
             const name = button.dataset.removeAdmin;

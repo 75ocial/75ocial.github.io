@@ -83,10 +83,31 @@
     return `<svg class="mascot-boy px-boy" viewBox="0 0 14 16" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
   }
 
+  const staffRole = (login) => {
+    const settings = state.data.settings;
+    const name = String(login || "").toLowerCase();
+    if (name && name === String(settings.ownerLogin || "").toLowerCase()) return "Owner";
+    if (name && name === String(settings.boardName || "").toLowerCase()) return "Staff";
+    if ((settings.admins || []).some((admin) => String(admin).toLowerCase() === name)) return "Staff";
+    return "";
+  };
+  const staffBadge = (login) => {
+    const role = staffRole(login);
+    return role ? ` <span class="badge badge-staff">${role}</span>` : "";
+  };
+  const staffAvatar = (login) => {
+    const settings = state.data.settings;
+    const map = settings.staffAvatars || {};
+    const key = Object.keys(map).find((entry) => entry.toLowerCase() === String(login || "").toLowerCase());
+    if (key) return map[key];
+    if (staffRole(login) && settings.staffAvatar) return settings.staffAvatar;
+    return "";
+  };
+
   const avatarMarkup = (login, cls = "thread-avatar") => {
-    const stored = state.data.settings.staffAvatar;
+    const stored = staffAvatar(login);
     return stored
-      ? `<img class="${cls}" src="${esc(stored)}" alt="" width="30" height="30">`
+      ? `<img class="${cls}" src="${esc(stored)}" alt="" width="30" height="30" loading="lazy" decoding="async">`
       : `<span class="${cls}" aria-hidden="true">${esc(initials(login))}</span>`;
   };
 
@@ -172,6 +193,7 @@
     const page = parts[0] || "home";
     if (page === "thread") return renderThread(parts[1] ? decodeURIComponent(parts[1]) : "");
     if (page === "threads") return renderThreads();
+    if (page === "members") return renderMembers();
     if (page === "category" && parts[1]) return renderCategory(decodeURIComponent(parts[1]));
     if (page === "categories") return renderCategories();
     if (page === "blog") return renderBlog();
@@ -204,7 +226,7 @@
         ${avatarMarkup(thread.author)}
         <div>
           <a class="thread-title" href="${threadUrl(thread)}">${thread.prefix ? `<span class="prefix ${prefixClass(thread.prefix)}">${esc(thread.prefix)}</span>` : ""}${esc(thread.title)}</a>
-          <p class="thread-sub">${badges}${(thread.tags || []).slice(0, 3).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}<a href="#/categories">${esc(category.name)}</a></p>
+          <p class="thread-sub">${badges}${staffBadge(thread.author)}${(thread.tags || []).slice(0, 3).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("")}<a href="#/categories">${esc(category.name)}</a></p>
         </div>
       </div>
       <div class="thread-author"><b>${esc(thread.author)}</b>staff</div>
@@ -287,9 +309,17 @@
           </div>
         </section>
         <section class="panel">
+          <h2 class="panel-head">Lounge</h2>
+          <div class="panel-body">
+            <p class="panel-note">Chat and questions live on GitHub Discussions. No account here, no token to paste.</p>
+            <a class="btn btn-sm btn-ghost btn-block" href="https://github.com/75ocial/75ocial.github.io/discussions" target="_blank" rel="noopener">Open discussions <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </section>
+        <section class="panel">
           <h2 class="panel-head">Staff</h2>
           <div class="panel-body">
             <p class="panel-note">Posts are written and published by staff. Replies are closed; questions go by email or GitHub.</p>
+            <a class="btn btn-sm btn-ghost btn-block" href="#/members">Meet the staff</a>
             <a class="btn btn-sm btn-ghost btn-block" href="admin.html">Admin panel</a>
           </div>
         </section>
@@ -406,7 +436,7 @@
         <div class="postbit-user">
           ${avatarMarkup(thread.author, "avatar")}
           <span class="user-name">${esc(thread.author)}</span>
-          <span class="user-rank">Staff</span>
+          <span class="user-rank">${esc(staffRole(thread.author) || "Member")}</span>
           <dl><div><dt>Posts</dt><dd>${state.data.threads.filter((item) => item.author === thread.author).length}</dd></div><div><dt>Joined</dt><dd>2026</dd></div></dl>
         </div>
         <div class="postbit-body">
@@ -439,9 +469,40 @@
     </div>
     <div class="wrap page-body"><div class="blog-list">${blog.map((post) => `<article class="blog-post" id="b-${esc(post.id)}">
       <h2>${esc(post.title)}</h2>
-      <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}</p>
+      <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}${staffBadge(post.author)}</p>
       <div class="blog-body">${md(post.body)}</div>
     </article>`).join("") || '<p class="panel-note">Nothing published yet.</p>'}</div></div>`;
+  }
+
+  /* ------------------------------------------------------------------ members */
+  function renderMembers() {
+    const settings = state.data.settings;
+    const people = [{ login: settings.ownerLogin, role: "Owner" }, ...(settings.admins || []).map((login) => ({ login, role: "Staff" }))];
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">The people</p>
+      <h1>Members</h1>
+      <p class="lede">Everyone who runs the board. Reading needs no account; writing happens on GitHub, where the identity already lives.</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="card-grid">${people.map((person) => `<article class="card staff-card">
+        <div class="staff-head">
+          ${staffAvatar(person.login) ? `<img class="staff-avatar" src="${esc(staffAvatar(person.login))}" alt="" loading="lazy" decoding="async">` : `<span class="staff-avatar" aria-hidden="true">${esc(initials(person.login))}</span>`}
+          <div><h2>${esc(person.login)}</h2><span class="badge badge-staff">${esc(person.role)}</span></div>
+        </div>
+        <p>${person.role === "Owner" ? "Runs the board, the shop and the admin panel." : "Writes threads, blog posts, shop items and categories."}</p>
+        <div class="card-actions"><a class="btn btn-sm btn-ghost" href="https://github.com/${esc(person.login)}" target="_blank" rel="noopener">GitHub profile <span aria-hidden="true">&#8599;</span></a></div>
+      </article>`).join("")}</div>
+
+      <div class="privacy-note">
+        <h2>Why there is no live "users online" counter</h2>
+        <p>A login counter needs somewhere to write who logged in - a server or a tracker - and this site has neither. Asking visitors to paste GitHub tokens so we could count them would be a phishing pattern, so it is not built. GitHub is the only place activity is recorded: <a href="https://github.com/75ocial/75ocial.github.io/issues">issues</a> and <a href="https://github.com/75ocial/75ocial.github.io/discussions">discussions</a> show exactly who took part, with their own avatars. Repository traffic (owner only) shows visitor counts in GitHub Insights.</p>
+      </div>
+
+      <div class="privacy-note">
+        <h2>Chat, without a chat backend</h2>
+        <p>GitHub Discussions is the lounge: it has threads, mentions, notifications and mobile apps, and needs no token on this site. <a href="https://github.com/75ocial/75ocial.github.io/discussions" target="_blank" rel="noopener">Open the discussions <span aria-hidden="true">&#8599;</span></a>.</p>
+      </div>
+    </div>`;
   }
 
   /* -------------------------------------------------------------------- shop */

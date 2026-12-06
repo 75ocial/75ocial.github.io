@@ -606,3 +606,15 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .staff-list li:first-child { border-top: 0; }
 .staff-list code { color: var(--gold-2); font-size: .85rem; }
 .staff-list .panel-note { padding: 4px 0; }
+/* ------------------------------------------------------------ staff identity */
+.staff-head { display: flex; align-items: center; gap: 12px; }
+.staff-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; flex: 0 0 auto; overflow: hidden;
+  border: 1px solid var(--line-2); background: var(--panel-2);
+  color: var(--gold); font: 600 11px var(--mono); object-fit: cover;
+}
+.staff-head h2 { font-size: 1.1rem; margin-bottom: 3px; }
+.staff-card .card-actions { padding-top: 14px; }
+.privacy-note + .privacy-note { margin-top: 14px; }
+.staff-mini { width: 20px; height: 20px; object-fit: cover; border: 1px solid var(--line-2); margin-right: 6px; vertical-align: -5px; }
