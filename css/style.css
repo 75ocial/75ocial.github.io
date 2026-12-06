@@ -586,3 +586,5 @@ h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 @keyframes px-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.15); } }
 @keyframes px-smile { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.6); } }
 @media (prefers-reduced-motion: reduce) { .px-boy, .px-eye, .px-smile { animation: none; } }
+/* unified pixel mark */
+img.brand-mark { display: block; flex: 0 0 auto; border: 0; background: none; padding: 0; object-fit: contain; }
