@@ -8,6 +8,17 @@
   }[c]));
   const prefix = (value) => value ? `<span class="prefix">${esc(value)}</span> ` : "";
 
+  const tags = (list) => (list || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join("");
+
+  const topic = (thread) => `<li class="topic" role="row">
+  <div class="topic-main">
+    <a class="topic-title" href="${esc(thread.url)}">${prefix(thread.prefix)}${esc(thread.title)}</a>
+    <p class="topic-sub">${tags(thread.tags)}<span class="topic-author">by <a href="${esc(thread.author_url)}">${esc(thread.author)}</a></span></p>
+  </div>
+  <span class="topic-replies" role="cell">${Number(thread.replies) || 0}<span class="sr"> replies</span></span>
+  <span class="topic-last" role="cell">${esc(thread.last_human)}</span>
+</li>`;
+
   const row = (thread) => `<li class="thread-row">
   <div class="thread-main">
     <a class="thread-title" href="${esc(thread.url)}">${prefix(thread.prefix)}${esc(thread.title)}</a>
@@ -55,6 +66,14 @@
   /* ---------------------------------------------------------------- home */
   function renderHome(data) {
     const counts = data.counts || {};
+
+    const table = document.getElementById("latest-table");
+    if (table) {
+      table.innerHTML = (data.threads || []).slice(0, 8).map(topic).join("");
+    }
+    const latestCount = document.getElementById("latest-count");
+    if (latestCount) latestCount.textContent = `${(counts.threads || 0).toLocaleString()} threads`;
+
     const set = (id, value) => {
       const node = document.getElementById(id);
       if (node) node.textContent = String(value);

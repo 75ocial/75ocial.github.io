@@ -75,6 +75,20 @@
 
   <div class="wrap layout">
     <div class="forum">
+      <section class="latest-panel" aria-label="Latest threads">
+        <div class="latest-head">
+          <h2 class="latest-tabs"><span class="is-active">Latest</span><a href="/threads/">All threads</a></h2>
+          <span class="latest-count" id="latest-count"></span>
+        </div>
+        <div class="topic-table" role="table" aria-label="Latest threads">
+          <div class="topic-head" role="row">
+            <span role="columnheader">Topic</span>
+            <span role="columnheader">Replies</span>
+            <span role="columnheader">Last activity</span>
+          </div>
+          <ul class="topic-list" id="latest-table" role="rowgroup"></ul>
+        </div>
+      </section>
       <noscript><p class="panel-note">The live thread list needs JavaScript. Every thread is still readable from a section page, for example <a href="/s/research/">Research</a> or <a href="/s/toolbox/">Toolbox</a>.</p></noscript>
       <div id="section-list" data-loading></div>
     </div>
