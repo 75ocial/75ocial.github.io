@@ -201,7 +201,11 @@
   function renderPanel() {
     app.innerHTML = `<div class="admin-bar">
       <span class="admin-who">${state.data.settings.staffAvatar ? `<img class="admin-avatar" src="${state.data.settings.staffAvatar}" alt="">` : ""}Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : state.isStaff ? "staff" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
-      <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
+      <span class="admin-actions">
+        <button class="btn btn-sm btn-ghost" id="admin-rebuild" type="button" title="Ask GitHub Pages to rebuild the site">Rebuild site</button>
+        <button class="btn btn-sm btn-ghost" id="admin-reload" type="button" title="Fetch the latest board from GitHub">Reload board</button>
+        <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
+      </span>
     </div>
     ${state.isStaff ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b>${(state.data.settings.admins || []).length ? ` and ${state.data.settings.admins.map((name) => `<b>@${esc(name)}</b>`).join(", ")}` : ""} can change the board. Your username is kept for this tab; your token is not.</p></div>`}
     <div class="admin-tabs" role="tablist">${Object.entries(SCHEMA).map(([key, schema]) => `<button class="admin-tab" role="tab" data-tab="${key}" aria-selected="${key === state.tab}" type="button">${esc(schema.label)}</button>`).join("")}</div>
@@ -489,14 +493,36 @@
         }),
       });
       state.sha = result.content.sha;
-      status("Committed " + result.commit.sha.slice(0, 7) + ". Pages will rebuild in about a minute.", false);
       renderList();
       renderForm(state.editing ? items().find((entry) => entry.id === state.editing) : null);
+      watchDeploy(result.commit.sha);
     } catch (error) {
-      status(error.status === 409 ? "Conflict: someone else committed. Reload the page to pull the latest board." : error.message, true);
+      status(error.status === 409 ? "Conflict: the file changed elsewhere. Press Reload board, then edit again." : error.message, true);
     } finally {
       state.saving = false;
     }
+  }
+
+  let deployTimer = null;
+  function watchDeploy(sha) {
+    if (deployTimer) clearTimeout(deployTimer);
+    const short = sha.slice(0, 7);
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      try {
+        const latest = await gh(`/repos/${REPO}/pages/builds/latest`);
+        const commit = String(latest.commit || "").slice(0, 7);
+        if (latest.status === "built" && commit === short) { status(`Live: build ${short} deployed.`, false); return; }
+        if (latest.status === "errored") { status('Pages build failed. Press "Rebuild site" to retry.', true); return; }
+        status(`Deploying ${short}... ${tries * 15}s`);
+      } catch {
+        return;
+      }
+      if (tries < 12) deployTimer = setTimeout(tick, 15000);
+    };
+    status(`Committed ${short}. Waiting for Pages to deploy...`);
+    deployTimer = setTimeout(tick, 8000);
   }
 
   function status(message, isError = false) {

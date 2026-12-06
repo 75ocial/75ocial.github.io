@@ -618,3 +618,5 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .staff-card .card-actions { padding-top: 14px; }
 .privacy-note + .privacy-note { margin-top: 14px; }
 .staff-mini { width: 20px; height: 20px; object-fit: cover; border: 1px solid var(--line-2); margin-right: 6px; vertical-align: -5px; }
+
+.admin-bar .admin-actions { margin-top: 0; }
