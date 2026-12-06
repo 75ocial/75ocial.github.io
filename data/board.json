@@ -115,23 +115,6 @@
       "vip": false
     },
     {
-      "id": "compartmenting",
-      "title": "Compartmenting research accounts across machines",
-      "prefix": "OPSEC",
-      "category": "research",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "opsec",
-        "identity"
-      ],
-      "excerpt": "One laptop with one browser is not compartmentation. It is a single point of correlation.",
-      "body": "One identity per compartment, and a compartment never touches another one.\n\n- Separate VM or machine per identity, with separate disk images.\n- Separate browser profile per identity, not tabs and not private windows.\n- Structurally different email aliases, not plus-addresses.\n- A password vault per compartment, with no shared entries.\n- Never a shared payment method or phone number.\n\nBefore each session: name the compartment, open only that VM, close everything afterwards. Boring process beats clever process.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "vip-field-tests",
       "title": "VIP: 2026 onion search engine field test",
       "prefix": "VIP",
