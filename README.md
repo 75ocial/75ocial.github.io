@@ -31,6 +31,11 @@ Live: <https://75ocial.github.io/>
 Saving writes `data/board.json` through the GitHub Contents API. Every change
 is a commit, with history and rollback. Pages redeploys in about a minute.
 
+**Staff:** the owner can add GitHub usernames under Settings → Staff access.
+That unlocks the admin panel for them, nothing more - GitHub still decides who
+can write, so invite the person as a collaborator with write access on the
+repository as well. Removing the username only revokes the panel.
+
 The token is a real credential: use a fine-grained token limited to this one
 repository, never a classic token with account-wide scope, and never paste it
 into a machine you do not control.

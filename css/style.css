@@ -600,3 +600,9 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   color: var(--gold); font: 600 12px var(--mono);
 }
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+/* ------------------------------------------------------------- staff access */
+.staff-list { list-style: none; margin: 0 0 10px; }
+.staff-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed rgba(255, 255, 255, .06); }
+.staff-list li:first-child { border-top: 0; }
+.staff-list code { color: var(--gold-2); font-size: .85rem; }
+.staff-list .panel-note { padding: 4px 0; }

@@ -13,7 +13,7 @@
   const LEGACY_TOKEN_KEY = "75ocial-admin-token";
   const SOURCE = "https://github.com/75ocial/75ocial.github.io/blob/main/js/admin.js";
   const app = document.getElementById("admin-app");
-  const state = { token: null, user: null, isOwner: false, data: null, sha: null, tab: "threads", editing: null, saving: false };
+  const state = { token: null, user: null, isOwner: false, isStaff: false, data: null, sha: null, tab: "threads", editing: null, saving: false };
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -181,8 +181,10 @@
       const file = await gh(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}`);
       const data = JSON.parse(fromB64(file.content));
       const owner = String(data.settings?.ownerLogin || "").toLowerCase();
+      const admins = (data.settings?.admins || []).map((name) => String(name).toLowerCase());
       state.user = user;
       state.isOwner = Boolean(owner) && user.login.toLowerCase() === owner;
+      state.isStaff = state.isOwner || admins.includes(user.login.toLowerCase());
       state.data = data;
       state.sha = file.sha;
       try { sessionStorage.setItem(USER_KEY, user.login); } catch { /* private mode */ }
@@ -196,10 +198,10 @@
   /* ----------------------------------------------------------------- panel */
   function renderPanel() {
     app.innerHTML = `<div class="admin-bar">
-      <span class="admin-who">${state.data.settings.staffAvatar ? `<img class="admin-avatar" src="${state.data.settings.staffAvatar}" alt="">` : ""}Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
+      <span class="admin-who">${state.data.settings.staffAvatar ? `<img class="admin-avatar" src="${state.data.settings.staffAvatar}" alt="">` : ""}Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : state.isStaff ? "staff" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
       <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
     </div>
-    ${state.isOwner ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b> can change the board. Your username is kept for this tab; your token is not.</p></div>`}
+    ${state.isStaff ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b> and the staff they add can change the board. Your username is kept for this tab; your token is not.</p></div>`}
     <div class="admin-tabs" role="tablist">${Object.entries(SCHEMA).map(([key, schema]) => `<button class="admin-tab" role="tab" data-tab="${key}" aria-selected="${key === state.tab}" type="button">${esc(schema.label)}</button>`).join("")}</div>
     <div class="admin-grid"><div class="admin-list" id="admin-list"></div><div class="admin-form" id="admin-form"></div></div>
     <p class="status-line" id="admin-status" aria-live="polite"></p>`;
@@ -312,6 +314,27 @@
     }
   }
 
+  async function addAdmin() {
+    const input = document.getElementById("admin-name");
+    const name = (input?.value || "").trim().replace(/^@/, "");
+    if (!name) { status("Type a GitHub username first.", true); return; }
+    const button = document.getElementById("admin-add");
+    if (button) button.disabled = true;
+    try {
+      const person = await gh(`/users/${encodeURIComponent(name)}`);
+      const login = person.login;
+      const owner = String(state.data.settings.ownerLogin || "").toLowerCase();
+      const admins = state.data.settings.admins || [];
+      if (login.toLowerCase() === owner) throw new Error("That is the owner.");
+      if (admins.some((entry) => entry.toLowerCase() === login.toLowerCase())) throw new Error(`@${login} is already staff.`);
+      state.data.settings.admins = [...admins, login];
+      await commit(`settings: add admin @${login}`);
+    } catch (error) {
+      status(error.message, true);
+      if (button) button.disabled = false;
+    }
+  }
+
   function renderForm(item) {
     const schema = SCHEMA[state.tab];
     const form = document.getElementById("admin-form");
@@ -332,6 +355,15 @@
           </div>
           <p class="form-hint">Fetched from GitHub once, resized to 96 px and stored in board.json. Visitors load it from this site, never from GitHub.</p>
         </div>
+        <div class="field">
+          <label>Staff access (GitHub usernames)</label>
+          <ul class="staff-list">${(settings.admins || []).map((name) => `<li><code>@${esc(name)}</code><button class="btn btn-sm btn-ghost" type="button" data-remove-admin="${esc(name)}">Remove</button></li>`).join("") || '<li class="panel-note">Only the owner.</li>'}</ul>
+          <div class="admin-actions">
+            <input id="admin-name" type="text" placeholder="github-username" autocomplete="off" spellcheck="false" aria-label="GitHub username">
+            <button class="btn btn-sm" id="admin-add" type="button">Add admin</button>
+          </div>
+          <p class="form-hint">This grants the admin panel. GitHub still decides who can write: invite them as a collaborator with write access in the repository settings.</p>
+        </div>
         <div class="admin-actions"><button class="btn btn-red" id="admin-save" type="button" ${state.isOwner ? "" : "disabled"}>Commit settings</button></div>`;
       if (state.isOwner) {
         document.getElementById("avatar-fetch").addEventListener("click", setAvatarFromGitHub);
@@ -339,6 +371,14 @@
         if (clear) clear.addEventListener("click", () => {
           delete state.data.settings.staffAvatar;
           commit("settings: remove the staff icon");
+        });
+        document.getElementById("admin-add").addEventListener("click", addAdmin);
+        document.querySelectorAll("[data-remove-admin]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const name = button.dataset.removeAdmin;
+            state.data.settings.admins = (state.data.settings.admins || []).filter((entry) => entry !== name);
+            commit(`settings: remove admin @${name}`);
+          });
         });
       }
     } else {
@@ -350,8 +390,8 @@
       form.innerHTML = `<h2>${state.editing ? "Edit" : "New"} ${esc(schema.singular)}${current.title || current.name ? ": " + esc(current.title || current.name) : ""}</h2>
         ${schema.fields.map((field) => fieldHtml(field, current)).join("")}
         <div class="admin-actions">
-          <button class="btn btn-red" id="admin-save" type="button" ${state.isOwner ? "" : "disabled"}>${state.editing ? "Save &amp; commit" : "Publish"}</button>
-          ${state.editing && state.isOwner ? '<button class="btn btn-ghost" id="admin-delete" type="button">Delete</button>' : ""}
+          <button class="btn btn-red" id="admin-save" type="button" ${state.isStaff ? "" : "disabled"}>${state.editing ? "Save &amp; commit" : "Publish"}</button>
+          ${state.editing && state.isStaff ? '<button class="btn btn-ghost" id="admin-delete" type="button">Delete</button>' : ""}
           <button class="btn btn-ghost" id="admin-cancel" type="button">Cancel</button>
         </div>`;
       document.getElementById("admin-delete").addEventListener("click", () => remove(state.editing));
@@ -377,7 +417,7 @@
 
   async function saveForm() {
     if (state.saving) return;
-    if (!state.isOwner) { status("Read-only account: only the owner can save.", true); return; }
+    if (!state.isStaff) { status("Read-only account: only the owner or staff can save.", true); return; }
     const values = readForm();
     if (state.tab === "settings") {
       state.data.settings = { ...state.data.settings, ...values };
@@ -402,7 +442,7 @@
   }
 
   async function remove(id) {
-    if (!state.isOwner) { status("Read-only account: only the owner can delete.", true); return; }
+    if (!state.isStaff) { status("Read-only account: only the owner or staff can delete.", true); return; }
     if (!window.confirm("Delete this entry? The change is committed to GitHub.")) return;
     state.data[state.tab] = state.data[state.tab].filter((entry) => entry.id !== id);
     state.editing = null;
