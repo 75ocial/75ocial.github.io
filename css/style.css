@@ -720,3 +720,13 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .product-banner span { color: rgba(236, 231, 220, .7); font: 700 26px var(--mono); text-shadow: 0 0 18px rgba(224, 74, 58, .6); }
 @media (max-width: 700px) { .shop-gate::before { left: 6px; } .shop-gate::after { right: 6px; } }
 @media (prefers-reduced-motion: reduce) { .rook-bag { animation: none; } }
+/* ------------------------------------------------------- gate final polish */
+.gate-post::after {
+  content: ""; position: absolute; top: -9px; left: -9px; right: -9px; height: 11px;
+  background: linear-gradient(180deg, #b3261e, #7c1a14);
+  clip-path: polygon(9% 100%, 0 0, 100% 0, 91% 100%);
+  border-bottom: 2px solid var(--gold);
+}
+.gate-plaque { position: relative; box-shadow: 0 0 18px rgba(179, 38, 30, .35), inset 0 0 10px rgba(201, 162, 39, .18); }
+.gate-center { box-shadow: inset 0 0 40px rgba(179, 38, 30, .12); }
+.gate-title { text-shadow: 0 0 16px rgba(224, 74, 58, .35); }
