@@ -26,6 +26,15 @@
     vip: ["#f0cc86", "#7a5a22", "#c9a227"],
     meta: ["#9aa0a6", "#4a4f54", "#6b7075"],
   };
+  const categoryTile = (category) => {
+    const count = (state.data.threads || []).filter((thread) => thread.category === category.id).length;
+    return `<a class="cat-card" href="#/category/${encodeURIComponent(category.id)}">
+      <span class="cat-icon">${catIcon(category.id)}</span>
+      <span class="cat-info"><span class="cat-name">${esc(category.name)}</span><span class="cat-desc">${esc(category.desc)}</span></span>
+      <span class="cat-count">${count}<span class="sr"> threads</span></span>
+    </a>`;
+  };
+
   function catIcon(slug) {
     const [top, side, front] = CAT_COLORS[slug] || CAT_COLORS.meta;
     return `<svg class="cat-block" width="26" height="28" viewBox="0 0 24 26" aria-hidden="true">
@@ -192,6 +201,10 @@
           <ul class="thread-list" id="home-threads">${pinnedFirst([...pinned, ...rest]).slice(0, 5).map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads yet.</span></li>'}</ul>
           <a class="table-more" href="#/threads">Show all ${threads.length} threads <span aria-hidden="true">&rarr;</span></a>
         </div>
+
+        <h2 class="pane-title">Sections</h2>
+        <div class="cat-grid">${categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map(categoryTile).join("")}</div>
+
         <div class="panel">
           <div class="panel-head">Recent from the blog</div>
           <div class="panel-body">
@@ -286,24 +299,14 @@
 
   /* -------------------------------------------------------------- categories */
   function renderCategories() {
-    const { categories, threads } = state.data;
+    const { categories } = state.data;
     view.innerHTML = `<div class="wrap page-head">
       <p class="kicker">The index</p>
       <h1>Categories</h1>
       <p class="lede">Pick a room. Each tile is one section; the threads are one click away.</p>
     </div>
     <div class="wrap page-body">
-      <div class="cat-grid">${categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((category) => {
-        const count = threads.filter((thread) => thread.category === category.id).length;
-        return `<a class="cat-card" href="#/category/${encodeURIComponent(category.id)}">
-          <span class="cat-icon">${catIcon(category.id)}</span>
-          <span class="cat-info">
-            <span class="cat-name">${esc(category.name)}</span>
-            <span class="cat-desc">${esc(category.desc)}</span>
-          </span>
-          <span class="cat-count">${count}<span class="sr"> threads</span></span>
-        </a>`;
-      }).join("")}</div>
+      <div class="cat-grid">${categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map(categoryTile).join("")}</div>
       <p class="back-link"><a href="#/">← Back to the forum</a></p>
     </div>`;
   }
