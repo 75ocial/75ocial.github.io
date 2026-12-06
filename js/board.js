@@ -623,6 +623,10 @@
       <div class="panel shop-status"><div class="panel-body">
         <p class="panel-note flush"><span class="badge ${address ? "badge-free" : "badge-vip"}">${address ? "Bitcoin accepted" : "Checkout soon"}</span> ${address ? `<code>${esc(address)}</code>` : "The owner has not added a Bitcoin address yet. Free items still work."}</p>
       </div></div>
+      <div class="shop-tools">
+        <input id="shop-search" type="search" placeholder="Search the shop..." aria-label="Search the shop">
+        <select id="shop-group" aria-label="Filter by type"><option value="">All types</option></select>
+      </div>
       <div class="shop-grid">${shop.map((product) => `<article class="product${product.featured ? " is-featured" : ""}" id="p-${esc(product.id)}">
         <div class="product-banner" aria-hidden="true">${product.image ? `<img src="${esc(product.image)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(String(product.kind || "item").slice(0, 1).toUpperCase())}</span>`}</div>
         <div class="product-head"><h2>${esc(product.name)}</h2><span class="product-kind">${esc(product.kind)}</span></div>
@@ -644,6 +648,23 @@
     view.querySelectorAll("[data-buy]").forEach((button) => {
       button.addEventListener("click", () => openPay(button.dataset.buy));
     });
+    const shopSearch = document.getElementById("shop-search");
+    const shopGroup = document.getElementById("shop-group");
+    if (shopSearch && shopGroup) {
+      const kinds = [...new Set([...view.querySelectorAll(".product-kind")].map((node) => node.textContent.trim()))];
+      shopGroup.insertAdjacentHTML("beforeend", kinds.map((kind) => `<option value="${esc(kind)}">${esc(kind)}</option>`).join(""));
+      const paint = () => {
+        const query = shopSearch.value.trim().toLowerCase();
+        const kind = shopGroup.value;
+        view.querySelectorAll(".product").forEach((card) => {
+          const matchesKind = !kind || card.querySelector(".product-kind")?.textContent.trim() === kind;
+          const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+          card.hidden = !(matchesKind && matchesQuery);
+        });
+      };
+      shopSearch.addEventListener("input", paint);
+      shopGroup.addEventListener("change", paint);
+    }
     const rook = document.getElementById("gate-rook");
     if (rook) {
       view.querySelectorAll(".product").forEach((card) => {

@@ -751,3 +751,13 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   .gate-rook .px-boy { width: 72px; height: 72px; }
   .gate-title { font-size: 12px; }
 }
+/* ------------------------------------------------------------- shop tools */
+.shop-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.shop-tools input, .shop-tools select {
+  min-height: 38px; padding: 8px 11px;
+  background: var(--bg-2); border: 1px solid var(--line-2);
+  color: var(--text); font-family: var(--mono); font-size: 14px;
+}
+.shop-tools input { flex: 1 1 240px; min-width: 0; }
+.shop-tools select { flex: 0 1 190px; cursor: pointer; }
+.shop-tools input:focus, .shop-tools select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
