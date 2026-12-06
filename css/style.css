@@ -880,3 +880,22 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .staff-card .card-actions { justify-content: flex-start; gap: 6px; padding-top: 10px; }
 .staff-card .btn { min-height: 24px; padding: 2px 7px; font-size: 8px; }
 .staff-card .badge { font-size: 7px; padding: 0 4px; }
+/* ------------------------------------------------ tools shop logo with Rook */
+.shop-gate .gate-roof, .shop-gate .gate-plaque, .shop-gate .gate-post { display: none; }
+.shop-gate::before, .shop-gate::after { display: none; }
+.shop-gate .gate-center { width: auto; padding: 0; border: 0; background: none; box-shadow: none; }
+.shop-gate .gate-rook {
+  position: relative; display: grid; place-items: center;
+  width: 210px; height: 210px; border: 2px solid var(--gold); border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, rgba(179, 38, 30, .26), rgba(8, 8, 8, .92) 70%);
+  box-shadow: 0 0 44px rgba(179, 38, 30, .25), inset 0 0 30px rgba(201, 162, 39, .12);
+}
+.shop-gate .gate-rook::before, .shop-gate .gate-rook::after {
+  content: ""; position: absolute; width: 8px; height: 132px; border-radius: 4px;
+  background: linear-gradient(180deg, #d9d4c8 0 28%, #c9a227 28% 58%, #8a6a1c 58%);
+  transform: rotate(38deg); opacity: .85;
+}
+.shop-gate .gate-rook::after { transform: rotate(-38deg); background: linear-gradient(180deg, #c9a227 0 18%, #d9d4c8 18% 52%, #7c1a14 52%); }
+.shop-gate .gate-rook .px-boy { position: relative; z-index: 2; }
+.shop-gate .gate-title { margin-top: 18px; font-size: 18px; letter-spacing: .34em; }
+.shop-gate .gate-sub { color: var(--muted); }
