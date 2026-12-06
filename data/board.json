@@ -19,12 +19,48 @@
     ]
   },
   "categories": [
-    { "id": "announcements", "name": "Announcements", "desc": "What changed on the board, and why.", "access": "public", "order": 1 },
-    { "id": "releases", "name": "Releases", "desc": "New tools, versions and downloads.", "access": "public", "order": 2 },
-    { "id": "tools", "name": "Tools & Marketplace", "desc": "Tradecraft utilities and what they are for.", "access": "public", "order": 3 },
-    { "id": "tutorials", "name": "Tutorials", "desc": "Step-by-step guides that survive contact.", "access": "public", "order": 4 },
-    { "id": "research", "name": "Research", "desc": "Findings, teardowns and sources worth keeping.", "access": "public", "order": 5 },
-    { "id": "vip", "name": "VIP Archive", "desc": "Long field tests. Access through the shop.", "access": "paid", "order": 6 }
+    {
+      "id": "announcements",
+      "name": "Announcements",
+      "desc": "What changed on the board, and why.",
+      "access": "public",
+      "order": 1
+    },
+    {
+      "id": "releases",
+      "name": "Releases",
+      "desc": "New tools, versions and downloads.",
+      "access": "public",
+      "order": 2
+    },
+    {
+      "id": "tools",
+      "name": "Tools & Marketplace",
+      "desc": "Tradecraft utilities and what they are for.",
+      "access": "public",
+      "order": 3
+    },
+    {
+      "id": "tutorials",
+      "name": "Tutorials",
+      "desc": "Step-by-step guides that survive contact.",
+      "access": "public",
+      "order": 4
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "desc": "Findings, teardowns and sources worth keeping.",
+      "access": "public",
+      "order": 5
+    },
+    {
+      "id": "vip",
+      "name": "VIP Archive",
+      "desc": "Long field tests. Access through the shop.",
+      "access": "paid",
+      "order": 6
+    }
   ],
   "threads": [
     {
@@ -34,8 +70,11 @@
       "category": "announcements",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["welcome", "meta"],
-      "excerpt": "A public board for developers and hackers. Read freely; posting is staff-only.",
+      "tags": [
+        "welcome",
+        "meta"
+      ],
+      "excerpt": "A public board for developers and hackers. Read freely; posting is staff-only. hello hackers",
       "body": "This is 75ocial: tools, research and field notes from people who take systems apart.\n\nEverything here is readable without an account. There is no login form, no cookie and no tracking script. Threads are written by staff; replies are closed by design. If you want to discuss something, use the GitHub issue tracker or email.\n\nStart with the rules, then the shop if you want the paid archive. If a page ever asks for a password, it is not this board.",
       "pinned": true,
       "locked": true,
@@ -48,7 +87,10 @@
       "category": "announcements",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["rules", "meta"],
+      "tags": [
+        "rules",
+        "meta"
+      ],
       "excerpt": "The short version: share work you have the right to share, and do not harm people.",
       "body": "Original work only. No stolen data, credential dumps, cracked accounts, pirated courses or software.\n\nNo doxxing: blur names, faces, addresses, phone numbers and customer data. No live malware: describe behaviour, share hashes, defanged IOCs or a sandbox link. No requests to attack a named target.\n\nArgue with the claim, not the person. Slurs, harassment and spam are removed.\n\nStaff posts are reviewed before publishing, and the label history on GitHub is public.",
       "pinned": true,
@@ -62,7 +104,11 @@
       "category": "releases",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["release", "iocs", "logs"],
+      "tags": [
+        "release",
+        "iocs",
+        "logs"
+      ],
       "excerpt": "A small offline extractor for URLs, domains, IPs, hashes and emails in raw logs.",
       "body": "masklog finds URLs, domains, IPv4/IPv6 addresses, hashes and email addresses in raw text, then deduplicates them and optionally defangs the output so it is safe to paste into a ticket.\n\n```\nmasklog access.log\nmasklog -d access.log\nmasklog --json access.log > iocs.json\n```\n\nIt extracts, it does not judge. Every hit needs a human look before it goes into a blocklist. Private ranges and common noise are filtered by default; `--no-filter` disables that.\n\nSource and releases: https://github.com/apt-6/masklog",
       "pinned": false,
@@ -76,7 +122,10 @@
       "category": "tools",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["tools", "offline"],
+      "tags": [
+        "tools",
+        "offline"
+      ],
       "excerpt": "Log massaging, JWT forging for your own auth flow, link cleaning, IOC defanging.",
       "body": "https://apt-6.github.io/tools/ collects the utilities we kept rewriting. One static page, strict CSP, no third-party assets and no network calls: everything runs in your browser tab.\n\nUse it to massage logs and JSON before a report, forge a JWT to test your own auth flow, strip tracking parameters from a link, or defang indicators from a block of text.\n\nBug reports belong in https://github.com/apt-6/tools with the input that broke it and the output you expected.",
       "pinned": false,
@@ -90,7 +139,10 @@
       "category": "tools",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["osint", "directory"],
+      "tags": [
+        "osint",
+        "directory"
+      ],
       "excerpt": "A curated, deduplicated index of OSINT, threat-intel and privacy resources.",
       "body": "https://apt-6.github.io/atlas/ is a curated index of security research resources: OSINT, threat intelligence, privacy and tooling. It carries 6,768 entries across ten categories, deduplicated and reviewed.\n\nWhy another directory? Because link lists rot. atlas keeps one entry per resource with a host, category, description and type, and renders from a single JSON file. No account, no tracking, no external requests.\n\nListings are not endorsements. Open the source, read the licence, test in a VM. Corrections and dead links go in the atlas issue tracker with the entry number.",
       "pinned": false,
@@ -104,7 +156,10 @@
       "category": "tutorials",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["osint", "methodology"],
+      "tags": [
+        "osint",
+        "methodology"
+      ],
       "excerpt": "One question per line, the source, the artifact, a confidence level and the gap.",
       "body": "Most OSINT projects fail for a boring reason: nobody wrote down what done means before the first search.\n\n```\nQUESTION  | who owns the domain registered in 2019?\nSOURCE    | rdap, dns, certificate transparency, archive.org\nARTIFACT  | exact URL, UTC timestamp, sha256 of the saved file\nCONFIDENCE| confirmed / probable / single-source\nGAP       | what would change my mind\n```\n\nOne question per line. Save the raw artifact, not your memory of it. Timestamp in UTC and hash the file. Write the gap before the next search. Keep observation and inference in separate columns.\n\nAt the end the plan is the write-up outline: question, source, artifact, finding, gap.",
       "pinned": false,
@@ -118,7 +173,10 @@
       "category": "tutorials",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["phishing", "malware"],
+      "tags": [
+        "phishing",
+        "malware"
+      ],
       "excerpt": "Disposable VM, no clipboard, no credentials. Hash first, read second, publish third.",
       "body": "A phishing kit is a small web app with a big opinion about who is in danger. Read it in a disposable VM with no shared clipboard, no shared folders and no credentials.\n\n```bash\nsha256sum kit.zip\n7z x -p'infected' kit.zip -o kit/\nrg -n --hidden '(mail\\(|smtp|telegram|bot[0-9]{6,}|api\\.|fetch\\()' kit\n```\n\nCredential collectors usually ship the form, a mailer or a Telegram bot, and a config with the drop address. Defang every address before pasting it anywhere public.\n\nThen follow the includes: where the fields go, which user agents or countries the kit avoids, and how it redirects to the real brand afterwards. Publish the template, hashes, infrastructure and detection ideas. Never the working drop address, the kit itself or victim data.",
       "pinned": false,
@@ -132,7 +190,10 @@
       "category": "research",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["tor", "privacy"],
+      "tags": [
+        "tor",
+        "privacy"
+      ],
       "excerpt": "An .onion hides where the server is. It says nothing about you.",
       "body": "Your browser fingerprint, clock, locale, traffic shape and habits all leak before the page loads. A global observer can correlate timing without decrypting anything.\n\nFor research: one Tor Browser profile per case, never maximise the window, never log in, save pages as text with a UTC timestamp. If the service matters, assume it logs everything it receives.\n\nIf you run a service: keep it patched, rotate what you can, and do not assume the network is your only layer.",
       "pinned": false,
@@ -146,7 +207,10 @@
       "category": "research",
       "author": "ovulndeveloper",
       "date": "2026-12-06",
-      "tags": ["opsec", "identity"],
+      "tags": [
+        "opsec",
+        "identity"
+      ],
       "excerpt": "One laptop with one browser is not compartmentation. It is a single point of correlation.",
       "body": "One identity per compartment, and a compartment never touches another one.\n\n- Separate VM or machine per identity, with separate disk images.\n- Separate browser profile per identity, not tabs and not private windows.\n- Structurally different email aliases, not plus-addresses.\n- A password vault per compartment, with no shared entries.\n- Never a shared payment method or phone number.\n\nBefore each session: name the compartment, open only that VM, close everything afterwards. Boring process beats clever process.",
       "pinned": false,
@@ -160,7 +224,11 @@
       "category": "vip",
       "author": "ovulndeveloper",
       "date": "2026-12-05",
-      "tags": ["vip", "onion", "field-test"],
+      "tags": [
+        "vip",
+        "onion",
+        "field-test"
+      ],
       "excerpt": "Supporters only. Seven engines, five queries, freshness and dead-link rates.",
       "body": "",
       "pinned": false,
@@ -174,7 +242,11 @@
       "category": "vip",
       "author": "ovulndeveloper",
       "date": "2026-12-04",
-      "tags": ["vip", "tor", "opsec"],
+      "tags": [
+        "vip",
+        "tor",
+        "opsec"
+      ],
       "excerpt": "Supporters only. The isolated build, resource limits and snapshot discipline.",
       "body": "",
       "pinned": false,
@@ -218,7 +290,11 @@
       "status": "available",
       "featured": true,
       "desc": "Collection plans, compartmenting, phishing-kit teardown checklists and the DNS habits that pay off.",
-      "includes": ["PDF, A5", "Lifetime updates", "Delivered by email after payment"]
+      "includes": [
+        "PDF, A5",
+        "Lifetime updates",
+        "Delivered by email after payment"
+      ]
     },
     {
       "id": "atlas-snapshot",
@@ -229,7 +305,10 @@
       "status": "free",
       "featured": false,
       "desc": "The full 6,768-entry security resource index as one JSON file.",
-      "includes": ["JSON export", "No account needed"],
+      "includes": [
+        "JSON export",
+        "No account needed"
+      ],
       "download": "https://apt-6.github.io/atlas/"
     },
     {
@@ -242,7 +321,11 @@
       "status": "available",
       "featured": false,
       "desc": "Read access to the VIP archive in a private GitHub repository.",
-      "includes": ["VIP archive", "Invite by GitHub", "Cancel by stopping payment"]
+      "includes": [
+        "VIP archive",
+        "Invite by GitHub",
+        "Cancel by stopping payment"
+      ]
     },
     {
       "id": "custom-setup",
@@ -253,7 +336,11 @@
       "status": "soon",
       "featured": false,
       "desc": "A hardened VM, Tor-only workflow and a written threat model for your case.",
-      "includes": ["One session", "Written setup notes", "Scope agreed first"]
+      "includes": [
+        "One session",
+        "Written setup notes",
+        "Scope agreed first"
+      ]
     }
   ]
 }
