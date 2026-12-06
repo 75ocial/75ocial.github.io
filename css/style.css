@@ -620,3 +620,12 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .staff-mini { width: 20px; height: 20px; object-fit: cover; border: 1px solid var(--line-2); margin-right: 6px; vertical-align: -5px; }
 
 .admin-bar .admin-actions { margin-top: 0; }
+
+/* --------------------------------------------------------- admin speed-ups */
+.admin-filter-row { padding: 8px 10px; border-bottom: 1px solid #1c1c1c; }
+.admin-filter-row input {
+  width: 100%; min-height: 32px; padding: 6px 9px;
+  background: var(--bg-2); border: 1px solid var(--line-2);
+  color: var(--text); font-family: var(--mono); font-size: 13px;
+}
+.admin-filter-row input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }

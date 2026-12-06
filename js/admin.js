@@ -13,7 +13,7 @@
   const LEGACY_TOKEN_KEY = "75ocial-admin-token";
   const SOURCE = "https://github.com/75ocial/75ocial.github.io/blob/main/js/admin.js";
   const app = document.getElementById("admin-app");
-  const state = { token: null, user: null, isOwner: false, isStaff: false, data: null, sha: null, tab: "threads", editing: null, saving: false };
+  const state = { token: null, user: null, isOwner: false, isStaff: false, data: null, sha: null, tab: "threads", editing: null, saving: false, filter: "" };
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -254,11 +254,24 @@
       return;
     }
     const rows = items();
-    list.innerHTML = `<div class="admin-row"><button type="button" id="admin-new"><b>+ New ${esc(schema.singular)}</b></button><span class="row-meta">${rows.length}</span></div>` +
-      rows.map((item) => `<div class="admin-row ${state.editing === item.id ? "is-active" : ""}">
+    list.innerHTML = `<div class="admin-row"><button type="button" id="admin-new"><b>+ New ${esc(schema.singular)}</b></button><span class="row-meta">${rows.length}</span></div>
+      <div class="admin-filter-row"><input id="admin-filter" type="search" placeholder="Filter ${esc(schema.label.toLowerCase())}..." value="${esc(state.filter)}" autocomplete="off" aria-label="Filter ${esc(schema.label.toLowerCase())}"></div>` +
+      rows.map((item) => `<div class="admin-row ${state.editing === item.id ? "is-active" : ""}" data-row data-search="${esc(`${schema.title(item)} ${item.id} ${schema.meta(item)}`.toLowerCase())}">
         <button type="button" data-edit="${esc(item.id)}">${esc(schema.title(item) || "(untitled)")}</button>
         <span class="row-meta">${esc(schema.meta(item))}</span>
-      </div>`).join("") || '<div class="admin-empty">Empty.</div>';
+      </div>`).join("") + (rows.length ? "" : '<div class="admin-empty">Nothing matches.</div>');
+    const filter = document.getElementById("admin-filter");
+    const applyFilter = () => {
+      const query = filter.value.trim().toLowerCase();
+      state.filter = filter.value;
+      list.querySelectorAll("[data-row]").forEach((row) => {
+        row.hidden = Boolean(query) && !row.dataset.search.includes(query);
+      });
+    };
+    if (filter) {
+      filter.addEventListener("input", applyFilter);
+      if (state.filter) applyFilter();
+    }
     document.getElementById("admin-new").addEventListener("click", () => {
       state.editing = null;
       renderForm(schema.blank());
@@ -442,6 +455,13 @@
       document.getElementById("admin-cancel").addEventListener("click", () => { state.editing = null; renderList(); renderForm(); });
     }
     document.getElementById("admin-save").addEventListener("click", () => saveForm());
+    form.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        const save = document.getElementById("admin-save");
+        if (save && !save.disabled) saveForm();
+      }
+    });
   }
 
   function readForm() {
