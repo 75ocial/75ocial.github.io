@@ -732,3 +732,22 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .gate-title { text-shadow: 0 0 16px rgba(224, 74, 58, .35); }
 .product-banner { overflow: hidden; }
 .product-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ----------------------------------------------- shop: big gate, card layout */
+.shop-gate { padding: 44px 0 26px; }
+.gate-frame { gap: 20px; }
+.gate-post { width: 30px; height: 250px; }
+.gate-center { width: min(420px, 76vw); padding: 14px 22px 24px; }
+.gate-rook { width: 156px; height: 156px; }
+.gate-rook .px-boy { width: 96px; height: 96px; }
+.gate-title { font-size: 15px; }
+.gate-sub { font-size: 8.5px; }
+.shop-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.product { border-left: 1px solid var(--line); border-top: 3px solid var(--gold); }
+.product-banner { height: 96px; }
+@media (max-width: 700px) {
+  .gate-post { width: 20px; height: 190px; }
+  .gate-rook { width: 120px; height: 120px; }
+  .gate-rook .px-boy { width: 72px; height: 72px; }
+  .gate-title { font-size: 12px; }
+}
