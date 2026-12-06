@@ -868,3 +868,15 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 @keyframes city-walk { 0% { left: 8px; } 50% { left: calc(100% - 32px); } 100% { left: 8px; } }
 .card-mei { display: none; }
 @media (prefers-reduced-motion: reduce) { .city-mei { animation: none; } }
+/* --------------------------------------------- compact member cards (shop size) */
+.card-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.staff-card { padding: 12px 12px 10px; text-align: left; }
+.staff-card::before, .staff-card::after { width: 9px; height: 9px; border-width: 1px; }
+.staff-card .staff-head { flex-direction: row; align-items: center; gap: 8px; }
+.staff-card .staff-avatar { width: 34px; height: 34px; border-width: 1px; border-radius: 50%; font-size: 9px; }
+.staff-card h2 { font-size: .9rem; letter-spacing: .01em; text-transform: none; }
+.staff-card h2::after { display: none; }
+.staff-card p { margin: 8px 0 0; font-size: .78rem; line-height: 1.45; }
+.staff-card .card-actions { justify-content: flex-start; gap: 6px; padding-top: 10px; }
+.staff-card .btn { min-height: 24px; padding: 2px 7px; font-size: 8px; }
+.staff-card .badge { font-size: 7px; padding: 0 4px; }
