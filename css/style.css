@@ -453,3 +453,27 @@ h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); letter-spacing: -.02em; }
 .trust-box b { color: var(--text); }
 .trust-box code { padding: 0 4px; background: var(--panel-3); border: 1px solid var(--line); font-size: .78rem; }
 .trust-box a { color: var(--red-2); }
+/* ------------------------------------------- rounded thread boxes + right light */
+.table-box { border-radius: 8px; overflow: hidden; }
+.thread-list { display: grid; gap: 6px; padding: 8px; }
+.thread-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: linear-gradient(90deg, #111111 0%, #111111 70%, rgba(201, 162, 39, .045) 100%);
+  box-shadow: inset -1px 0 0 rgba(224, 74, 58, .22);
+}
+.thread-item:last-child { border-bottom: 1px solid var(--line); }
+.thread-item:hover {
+  background: linear-gradient(90deg, #151515 0%, #151515 68%, rgba(201, 162, 39, .08) 100%);
+  border-color: var(--line-2);
+  box-shadow: inset -2px 0 0 var(--red-2);
+}
+.thread-last { color: var(--muted); }
+.thread-last b { color: var(--text); }
+.thread-cols { padding-left: 21px; padding-right: 21px; }
+@media (max-width: 700px) {
+  .thread-list { gap: 5px; padding: 6px; }
+  .thread-item { padding: 9px 10px; }
+  .thread-cols { padding-left: 17px; padding-right: 17px; }
+}
