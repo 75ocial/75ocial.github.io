@@ -49,7 +49,7 @@
     </svg>`;
   }
   const PIXEL_BOY = {
-    palette: { h: "#241c17", s: "#e0b48a", e: "#14100e", m: "#7a2c24", b: "#c96a5a", r: "#b3261e" },
+    palette: { h: "#241c17", s: "#e0b48a", e: "#14100e", m: "#7a2c24", b: "#c96a5a", r: "#b3261e", t: "#2a2320" },
     rows: [
       "....hhhhhh....",
       "..hhhhhhhhhh..",
@@ -67,6 +67,16 @@
       "..rrrrrrrrrr..",
       "rrrrrrrrrrrrrr",
       "rrrrrrrrrrrrrr",
+      "rrrrrrRRrrrrrr",
+      "rrrrrrRRrrrrrr",
+      "rrrrrrRRrrrrrr",
+      "rrrrrrrrrrrrrr",
+      ".rrrrrrrrrrrr.",
+      "..rrrrrrrrrr..",
+      "...tttttttt...",
+      "...ttt..ttt...",
+      "...ttt..ttt...",
+      "..hhhh..hhhh..",
     ],
   };
 
@@ -80,7 +90,7 @@
         rects.push(`<rect${cls} x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`);
       });
     });
-    return `<svg class="mascot-boy px-boy" viewBox="0 0 14 16" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
+    return `<svg class="mascot-boy px-boy" viewBox="0 0 14 26" role="img" aria-label="Rook, the board mascot" shape-rendering="crispEdges">${rects.join("")}</svg>`;
   }
 
   const staffRole = (login) => {

@@ -761,3 +761,12 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .shop-tools input { flex: 1 1 240px; min-width: 0; }
 .shop-tools select { flex: 0 1 190px; cursor: pointer; }
 .shop-tools input:focus, .shop-tools select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+/* ------------------------------------------------------ full-body Rook */
+.px-boy { width: auto !important; height: 86px !important; }
+.mascot .px-boy { height: 70px !important; }
+.gate-rook .px-boy { height: 132px !important; width: auto !important; }
+.blog-rook .px-boy { height: 100px !important; width: auto !important; }
+@media (max-width: 700px) {
+  .gate-rook .px-boy { height: 100px !important; }
+  .blog-rook .px-boy { height: 80px !important; }
+}
