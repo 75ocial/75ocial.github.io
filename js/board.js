@@ -562,14 +562,14 @@
       <p class="lede">Everyone who runs the board. Reading needs no account; writing happens on GitHub, where the identity already lives.</p>
     </div>
     <div class="wrap page-body">
-      <div class="card-grid">${people.map((person) => `<article class="card staff-card"><span class="card-mei" aria-hidden="true">${pixelGirl()}</span>
+      <div class="card-city"><div class="card-grid">${people.map((person) => `<article class="card staff-card">
         <div class="staff-head">
           ${staffAvatar(person.login) ? `<img class="staff-avatar" src="${esc(staffAvatar(person.login))}" alt="" loading="lazy" decoding="async">` : `<span class="staff-avatar" aria-hidden="true">${esc(initials(person.login))}</span>`}
           <div><h2>${esc(person.login)}</h2><span class="badge badge-staff">${esc(person.role)}</span></div>
         </div>
         <p>${person.role === "Owner" ? "Runs the board, the shop and the admin panel." : "Writes threads, blog posts, shop items and categories."}</p>
         <div class="card-actions"><a class="btn btn-sm btn-ghost" href="#/profile/${encodeURIComponent(person.login)}">View profile</a><a class="btn btn-sm btn-ghost" href="https://github.com/${esc(person.login)}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a></div>
-      </article>`).join("")}</div>
+      </article>`).join("")}</div><span class="city-mei" aria-hidden="true">${pixelGirl()}</span></div>
 
       <h2 class="pane-title">The mascots</h2>
       <div class="mascot-row">

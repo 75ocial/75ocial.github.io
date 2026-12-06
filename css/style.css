@@ -861,3 +861,10 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 }
 @media (hover: none) { .card-mei { opacity: .9; animation: mei-walk 5.5s linear infinite; } }
 @media (prefers-reduced-motion: reduce) { .card-mei { animation: none !important; } }
+/* ------------------------------------------------- Mei walks the card city */
+.card-city { position: relative; padding-bottom: 46px; }
+.city-mei { position: absolute; bottom: 2px; left: 8px; animation: city-walk 18s linear infinite; }
+.city-mei .px-boy { height: 40px !important; width: auto !important; }
+@keyframes city-walk { 0% { left: 8px; } 50% { left: calc(100% - 32px); } 100% { left: 8px; } }
+.card-mei { display: none; }
+@media (prefers-reduced-motion: reduce) { .city-mei { animation: none; } }
