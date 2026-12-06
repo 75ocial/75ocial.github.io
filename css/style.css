@@ -932,3 +932,9 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .shop-gate .gate-center { display: flex; flex-direction: column; align-items: center; }
 .shop-gate .gate-title { order: -1; margin: 0 0 8px; }
 .shop-gate .gate-sub { margin-top: 8px; }
+/* small laptops: 4% smaller mascots so Rook fits properly */
+@media (max-width: 1280px) {
+  .mascot .px-boy { height: 67px !important; }
+  .blog-rook .px-boy { height: 96px !important; }
+  .shop-gate .gate-rook .px-boy { height: 131px !important; }
+}
