@@ -843,3 +843,7 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 @keyframes gate-spin { to { transform: rotate(360deg); } }
 @keyframes gate-glow { 50% { filter: drop-shadow(0 0 12px rgba(224, 74, 58, .6)); } }
 @media (prefers-reduced-motion: reduce) { .gate-mascots::before, .gate-mascots .px-boy { animation: none; } }
+/* calm the gate: no spinning backdrop */
+.gate-mascots { padding: 8px 0 4px; }
+.gate-mascots::before, .gate-mascots::after { display: none; }
+.gate-mascots .px-boy { height: 118px !important; animation: boy-bob 6s ease-in-out infinite; }
