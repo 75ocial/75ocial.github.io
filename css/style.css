@@ -925,3 +925,6 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   border-top: 2px solid #3a2d24;
 }
 .shop-gate .gate-title { margin-top: 10px; }
+/* Mei: no animations, and out of the member cards */
+.city-mei, .card-mei { display: none !important; }
+.px-girl, .px-girl * { animation: none !important; }
