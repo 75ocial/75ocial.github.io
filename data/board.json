@@ -115,23 +115,6 @@
       "vip": false
     },
     {
-      "id": "onion-leaks",
-      "title": "What an onion service leaks before you visit it",
-      "prefix": "Field notes",
-      "category": "research",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "tor",
-        "privacy"
-      ],
-      "excerpt": "An .onion hides where the server is. It says nothing about you.",
-      "body": "Your browser fingerprint, clock, locale, traffic shape and habits all leak before the page loads. A global observer can correlate timing without decrypting anything.\n\nFor research: one Tor Browser profile per case, never maximise the window, never log in, save pages as text with a UTC timestamp. If the service matters, assume it logs everything it receives.\n\nIf you run a service: keep it patched, rotate what you can, and do not assume the network is your only layer.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "compartmenting",
       "title": "Compartmenting research accounts across machines",
       "prefix": "OPSEC",
