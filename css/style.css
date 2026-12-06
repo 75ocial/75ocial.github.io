@@ -793,3 +793,20 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .px-girl { filter: drop-shadow(0 0 7px rgba(224, 160, 184, .28)); }
 .px-girl .px-smile { animation-duration: 7s; }
 .px-girl .px-eye { animation-duration: 6.5s; }
+/* ------------------------------------------------ members page: fully classic */
+.privacy-note {
+  position: relative; padding: 22px 24px;
+  border: 1px solid var(--line-2);
+  background: radial-gradient(circle at 50% 0%, rgba(201, 162, 39, .07), transparent 62%), var(--ink-2);
+}
+.privacy-note::before {
+  content: ""; position: absolute; left: 12px; right: 12px; top: 7px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .5;
+}
+.privacy-note h2 { margin-bottom: 8px; font-size: 1.12rem; letter-spacing: .05em; text-transform: uppercase; }
+.privacy-note h2::after { content: ""; display: block; width: 54px; height: 1px; margin-top: 9px; background: var(--gold); opacity: .6; }
+.privacy-note p { margin-bottom: 0; }
+.pane-title { text-align: center; letter-spacing: .2em; }
+.pane-title::before, .pane-title::after { content: "\25C6"; color: var(--gold); font-size: 7px; margin: 0 9px; vertical-align: 2px; opacity: .8; }
+.staff-card { box-shadow: inset 0 1px 0 rgba(201, 162, 39, .22), 0 10px 30px rgba(0, 0, 0, .25); }
+.staff-card h2::after { content: ""; display: block; width: 26px; height: 1px; margin: 7px auto 0; background: var(--gold); opacity: .55; }
