@@ -191,7 +191,9 @@
       renderPanel();
     } catch (error) {
       state.token = null;
-      renderLogin(error.message || "Sign-in failed.");
+      renderLogin(error.status === 404
+        ? "This token cannot see 75ocial/75ocial.github.io. For a fine-grained token: select that repository and give it Contents: Read and write."
+        : error.message || "Sign-in failed.");
     }
   }
 
@@ -201,7 +203,7 @@
       <span class="admin-who">${state.data.settings.staffAvatar ? `<img class="admin-avatar" src="${state.data.settings.staffAvatar}" alt="">` : ""}Signed in as <b>@${esc(state.user.login)}</b> &middot; ${state.isOwner ? "owner" : state.isStaff ? "staff" : "read-only"} &middot; ${esc(REPO)} &middot; ${esc(BRANCH)}</span>
       <button class="btn btn-sm btn-ghost" id="admin-logout" type="button">Sign out</button>
     </div>
-    ${state.isStaff ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b> and the staff they add can change the board. Your username is kept for this tab; your token is not.</p></div>`}
+    ${state.isStaff ? "" : `<div class="trust-box mt-10"><p class="flush">Read-only account. Only <b>@${esc(state.data.settings.ownerLogin)}</b>${(state.data.settings.admins || []).length ? ` and ${state.data.settings.admins.map((name) => `<b>@${esc(name)}</b>`).join(", ")}` : ""} can change the board. Your username is kept for this tab; your token is not.</p></div>`}
     <div class="admin-tabs" role="tablist">${Object.entries(SCHEMA).map(([key, schema]) => `<button class="admin-tab" role="tab" data-tab="${key}" aria-selected="${key === state.tab}" type="button">${esc(schema.label)}</button>`).join("")}</div>
     <div class="admin-grid"><div class="admin-list" id="admin-list"></div><div class="admin-form" id="admin-form"></div></div>
     <p class="status-line" id="admin-status" aria-live="polite"></p>`;
