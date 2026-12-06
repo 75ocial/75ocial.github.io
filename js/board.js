@@ -175,18 +175,21 @@
     const { threads, categories, shop, blog, settings } = state.data;
     const pinned = threads.filter((thread) => thread.pinned);
     const rest = threads.filter((thread) => !thread.pinned);
-    view.innerHTML = `<section class="hero">
+    view.innerHTML = `<section class="hero" aria-label="75ocial banner">
       <div class="wrap hero-inner">
-        <div>
+        <div class="hero-copy">
           <p class="kicker">Public board <span class="sep">/</span> read-only</p>
-          <h1>${esc(settings.boardName || "75ocial")}: <span class="accent">tools, research and field notes.</span></h1>
+          <h1><span class="hero-name">${esc(settings.boardName || "75ocial")}</span> <span class="accent">tools, research and field notes.</span></h1>
+          <p class="hero-tagline"><span class="tag-mark" aria-hidden="true"></span>Made for hackers<span class="tag-rule" aria-hidden="true"></span></p>
           <p class="lede">A staff-posted board for developers and hackers. Read everything without an account. Posting, the shop and the archive are managed from one admin panel.</p>
-          <div class="hero-actions">
+        </div>
+        <div class="hero-side">
+          ${statBlock()}
+          <div class="hero-actions hero-actions-right">
             <a class="btn btn-red" href="#/shop">Open the shop</a>
             <a class="btn btn-ghost" href="#/categories">Browse categories</a>
           </div>
         </div>
-        <div>${statBlock()}</div>
       </div>
     </section>
     <div class="wrap layout">
