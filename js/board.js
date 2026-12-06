@@ -104,6 +104,26 @@
     return "";
   };
 
+  const staffProfile = (login) => {
+    const map = state.data.settings.staffProfiles || {};
+    const key = Object.keys(map).find((entry) => entry.toLowerCase() === String(login || "").toLowerCase());
+    return key ? map[key] : {};
+  };
+
+  function achievements(login) {
+    const role = staffRole(login);
+    const profile = staffProfile(login);
+    const posts = state.data.threads.filter((thread) => String(thread.author).toLowerCase() === String(login).toLowerCase()).length
+      + state.data.blog.filter((post) => String(post.author).toLowerCase() === String(login).toLowerCase()).length;
+    const list = [];
+    if (role) list.push({ name: role, note: "runs the board" });
+    if (profile.created_at) list.push({ name: "GitHub " + new Date(profile.created_at).getUTCFullYear(), note: "member since" });
+    if (Number(profile.public_repos) >= 10) list.push({ name: "Builder", note: `${profile.public_repos} public repos` });
+    if (Number(profile.followers) >= 100) list.push({ name: "Followed", note: `${profile.followers} followers` });
+    if (posts >= 3) list.push({ name: "Writer", note: `${posts} posts` });
+    return list;
+  }
+
   const avatarMarkup = (login, cls = "thread-avatar") => {
     const stored = staffAvatar(login);
     return stored
@@ -194,6 +214,7 @@
     if (page === "thread") return renderThread(parts[1] ? decodeURIComponent(parts[1]) : "");
     if (page === "threads") return renderThreads();
     if (page === "members") return renderMembers();
+    if (page === "profile" && parts[1]) return renderProfile(decodeURIComponent(parts[1]));
     if (page === "category" && parts[1]) return renderCategory(decodeURIComponent(parts[1]));
     if (page === "categories") return renderCategories();
     if (page === "blog") return renderBlog();
@@ -462,16 +483,45 @@
   /* -------------------------------------------------------------------- blog */
   function renderBlog() {
     const { blog } = state.data;
+    const perPage = 10;
+    const pages = Math.max(1, Math.ceil(blog.length / perPage));
+    const page = Math.min(Math.max(1, state.blogPage || 1), pages);
+    const items = blog.slice((page - 1) * perPage, page * perPage);
+    const numbers = Array.from({ length: pages }, (_, index) => index + 1)
+      .map((number) => `<button class="page-btn ${number === page ? "is-active" : ""}" type="button" data-page="${number}" ${number === page ? 'aria-current="page"' : ""}>${number}</button>`).join("");
     view.innerHTML = `<div class="wrap page-head">
       <p class="kicker">Writing</p>
       <h1>The blog</h1>
-      <p class="lede">Longer notes on the board, the shop and the tradecraft behind both.</p>
+      <p class="lede">Longer notes on the board, the shop and the tradecraft behind both. Ten posts a page.</p>
     </div>
-    <div class="wrap page-body"><div class="blog-list">${blog.map((post) => `<article class="blog-post" id="b-${esc(post.id)}">
-      <h2>${esc(post.title)}</h2>
-      <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}${staffBadge(post.author)}</p>
-      <div class="blog-body">${md(post.body)}</div>
-    </article>`).join("") || '<p class="panel-note">Nothing published yet.</p>'}</div></div>`;
+    <div class="wrap page-body">
+      <div class="blog-rook" aria-hidden="true">
+        <span class="rook-ring"></span>
+        <span class="rook-ring rook-ring-2"></span>
+        ${pixelBoy()}
+      </div>
+      <p class="blog-rook-note">Rook reads every post twice.</p>
+      <div class="blog-list">${items.map((post) => `<article class="blog-post" id="b-${esc(post.id)}">
+        ${post.image ? `<figure class="blog-figure"><img src="${esc(post.image)}" alt="" loading="lazy" decoding="async"></figure>` : ""}
+        <div class="blog-copy">
+          <h2>${esc(post.title)}</h2>
+          <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}${staffBadge(post.author)}</p>
+          <div class="blog-body">${md(post.body)}</div>
+        </div>
+      </article>`).join("") || '<p class="panel-note">Nothing published yet.</p>'}</div>
+      ${pages > 1 ? `<nav class="blog-pagination" aria-label="Blog pages">
+        <button class="page-btn" type="button" data-page="${page - 1}" ${page === 1 ? "disabled" : ""} aria-label="Previous page">&larr;</button>
+        ${numbers}
+        <button class="page-btn" type="button" data-page="${page + 1}" ${page === pages ? "disabled" : ""} aria-label="Next page">&rarr;</button>
+      </nav>` : ""}
+    </div>`;
+    view.querySelectorAll("[data-page]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.blogPage = Number(button.dataset.page);
+        renderBlog();
+        window.scrollTo({ top: 0 });
+      });
+    });
   }
 
   /* ------------------------------------------------------------------ members */
@@ -490,7 +540,7 @@
           <div><h2>${esc(person.login)}</h2><span class="badge badge-staff">${esc(person.role)}</span></div>
         </div>
         <p>${person.role === "Owner" ? "Runs the board, the shop and the admin panel." : "Writes threads, blog posts, shop items and categories."}</p>
-        <div class="card-actions"><a class="btn btn-sm btn-ghost" href="https://github.com/${esc(person.login)}" target="_blank" rel="noopener">GitHub profile <span aria-hidden="true">&#8599;</span></a></div>
+        <div class="card-actions"><a class="btn btn-sm btn-ghost" href="#/profile/${encodeURIComponent(person.login)}">View profile</a><a class="btn btn-sm btn-ghost" href="https://github.com/${esc(person.login)}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a></div>
       </article>`).join("")}</div>
 
       <div class="privacy-note">
@@ -502,6 +552,41 @@
         <h2>Chat, without a chat backend</h2>
         <p>GitHub Discussions is the lounge: it has threads, mentions, notifications and mobile apps, and needs no token on this site. <a href="https://github.com/75ocial/75ocial.github.io/discussions" target="_blank" rel="noopener">Open the discussions <span aria-hidden="true">&#8599;</span></a>.</p>
       </div>
+    </div>`;
+  }
+
+  /* ------------------------------------------------------------------ profile */
+  function renderProfile(login) {
+    const name = String(login || "");
+    const role = staffRole(name);
+    const profile = staffProfile(name);
+    const threads = state.data.threads.filter((thread) => String(thread.author).toLowerCase() === name.toLowerCase());
+    const posts = state.data.blog.filter((post) => String(post.author).toLowerCase() === name.toLowerCase());
+    const badges = achievements(name);
+    view.innerHTML = `<div class="wrap thread-wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/members">Members</a> <span class="sep">/</span> <span>@${esc(name)}</span></nav>
+      <section class="profile-card">
+        <div class="profile-head">
+          ${staffAvatar(name) ? `<img class="staff-avatar profile-avatar" src="${esc(staffAvatar(name))}" alt="">` : `<span class="staff-avatar profile-avatar" aria-hidden="true">${esc(initials(name))}</span>`}
+          <div>
+            <h1>${esc(name)}</h1>
+            <p class="profile-role">${role ? `<span class="badge badge-staff">${esc(role)}</span>` : ""} <span class="badge">GitHub</span></p>
+            <p class="profile-bio">${esc(profile.bio || "No bio fetched yet.")}</p>
+          </div>
+        </div>
+        <dl class="profile-stats">
+          <div><dt>Public repos</dt><dd>${profile.public_repos ?? "-"}</dd></div>
+          <div><dt>Followers</dt><dd>${profile.followers ?? "-"}</dd></div>
+          <div><dt>Threads</dt><dd>${threads.length}</dd></div>
+          <div><dt>Blog posts</dt><dd>${posts.length}</dd></div>
+        </dl>
+      </section>
+      <h2 class="pane-title">Achievements</h2>
+      <div class="achievement-grid">${badges.map((badge) => `<div class="achievement"><b>${esc(badge.name)}</b><span>${esc(badge.note)}</span></div>`).join("") || '<p class="panel-note">No achievements yet. The owner can sync the GitHub profile from the admin panel.</p>'}</div>
+      <h2 class="pane-title">Threads</h2>
+      <ul class="thread-list">${threads.map(threadRow).join("") || '<li class="thread-item"><span class="panel-note">No threads.</span></li>'}</ul>
+      <h2 class="pane-title">Blog</h2>
+      <ul class="mini-list">${posts.map((post) => `<li><a href="#/blog">${esc(post.title)}</a><span>${esc(date(post.date))}</span></li>`).join("") || '<li class="panel-note">No posts.</li>'}</ul>
     </div>`;
   }
 

@@ -48,6 +48,7 @@
         { k: "title", label: "Title", type: "text", required: true },
         { k: "date", label: "Date", type: "date" },
         { k: "author", label: "Author", type: "text" },
+        { k: "image", label: "Cover image", type: "image" },
         { k: "excerpt", label: "Excerpt", type: "textarea" },
         { k: "body", label: "Post (markdown-lite)", type: "textarea", tall: true },
       ],
@@ -310,6 +311,15 @@
       const options = (state.data.categories || []).map((category) => `<option value="${esc(category.id)}" ${value === category.id ? "selected" : ""}>${esc(category.name)}</option>`).join("");
       return `<div class="field"><label for="${id}">${esc(field.label)}</label><select id="${id}" data-key="${field.k}">${options}</select></div>`;
     }
+    if (field.type === "image") {
+      return `<div class="field"><label>${esc(field.label)}</label>
+        <div class="avatar-setting">
+          <span class="avatar-preview avatar-wide" id="preview-${field.k}">${value ? `<img src="${esc(value)}" alt="">` : ""}</span>
+          <input type="file" accept="image/*" data-image-target="${field.k}" aria-label="${esc(field.label)}">
+        </div>
+        <input type="hidden" data-key="${field.k}" value="${esc(value)}">
+      </div>`;
+    }
     if (field.type === "textarea") {
       return `<div class="field"><label for="${id}">${esc(field.label)}</label><textarea id="${id}" class="${field.tall ? "tall" : ""}" data-key="${field.k}">${esc(value)}</textarea></div>`;
     }
@@ -340,6 +350,27 @@
         image.src = String(reader.result);
       };
       reader.onerror = () => reject(new Error("Could not read that avatar."));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function shrinkImage(blob, maxWidth, maxHeight) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/webp", 0.82));
+        };
+        image.onerror = () => reject(new Error("Could not read that image."));
+        image.src = String(reader.result);
+      };
+      reader.onerror = () => reject(new Error("Could not read that image."));
       reader.readAsDataURL(blob);
     });
   }
@@ -387,14 +418,17 @@
       const settings = state.data.settings;
       const people = [...new Set([settings.ownerLogin, ...(settings.admins || [])].filter(Boolean))];
       const map = { ...(settings.staffAvatars || {}) };
+      const profiles = { ...(settings.staffProfiles || {}) };
       for (const login of people) {
         const person = await gh(`/users/${encodeURIComponent(login)}`);
         const response = await fetch(person.avatar_url, { cache: "no-store" });
         if (!response.ok) throw new Error(`Avatar for @${login}: HTTP ${response.status}`);
         map[person.login] = await shrink(await response.blob());
+        profiles[person.login] = { public_repos: person.public_repos, followers: person.followers, created_at: person.created_at, bio: person.bio, html_url: person.html_url };
       }
       settings.staffAvatars = map;
-      await commit("settings: refresh the staff avatars");
+      settings.staffProfiles = profiles;
+      await commit("settings: sync the staff GitHub profiles");
     } catch (error) {
       status(error.message, true);
       if (button) { button.disabled = false; button.textContent = "Fetch staff avatars"; }
@@ -466,6 +500,23 @@
       document.getElementById("admin-cancel").addEventListener("click", () => { state.editing = null; renderList(); renderForm(); });
     }
     document.getElementById("admin-save").addEventListener("click", () => saveForm());
+    form.querySelectorAll("[data-image-target]").forEach((input) => {
+      input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await shrinkImage(file, 720, 480);
+          const key = input.dataset.imageTarget;
+          const hidden = form.querySelector(`input[type="hidden"][data-key="${key}"]`);
+          if (hidden) hidden.value = dataUrl;
+          const preview = document.getElementById(`preview-${key}`);
+          if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="">`;
+          status("Image ready - press Save to commit.");
+        } catch (error) {
+          status(error.message, true);
+        }
+      });
+    });
     form.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
