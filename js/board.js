@@ -354,7 +354,7 @@
             <div><dt>Posting</dt><dd>Staff</dd></div>
             <div><dt>Accounts here</dt><dd>None</dd></div>
             <div><dt>Trackers</dt><dd>None</dd></div>
-            <div><dt>Payments</dt><dd>Bitcoin</dd></div>
+            <div><dt>Payments</dt><dd>${payMethods().map((item) => item.label).join(" + ") || "Soon"}</dd></div>
           </dl></div>
         </section>
         <section class="panel">
@@ -364,7 +364,7 @@
         <section class="panel panel-cta">
           <h2 class="panel-head">Marketplace</h2>
           <div class="panel-body">
-            <p class="panel-note">${shop.length} items. Paid with Bitcoin; no cart and no account.</p>
+            <p class="panel-note">${shop.length} items. ${payMethods().length ? "Paid with " + payMethods().map((item) => item.label).join(" or ") + "; no cart and no account." : "No payment method is live yet; no cart and no account."}</p>
             <a class="btn btn-gold" href="#/shop">Visit the shop</a>
           </div>
         </section>
@@ -715,10 +715,26 @@
       </article>
     </div>`;
   }
-  /* -------------------------------------------------------------------- shop */
+    function payMethods() {
+    const settings = state.data.settings || {};
+    const methods = [];
+    const btc = String(settings.bitcoinAddress || "").trim();
+    const upi = String(settings.upiId || "").trim();
+    if (btc) methods.push({ id: "btc", label: "Bitcoin", value: btc });
+    if (upi) methods.push({ id: "upi", label: "UPI", value: upi });
+    return methods;
+  }
+
+  function money(usd) {
+    const rate = Number(state.data.settings.inrPerUsd) || 0;
+    const inr = rate > 0 ? Math.round((Number(usd) || 0) * rate) : 0;
+    return `$${esc(usd)}${inr ? ` <small>&middot; &#8377;${inr.toLocaleString("en-IN")}</small>` : ""}`;
+  }
+/* -------------------------------------------------------------------- shop */
   function renderShop() {
     const { shop, settings } = state.data;
-    const address = (settings.bitcoinAddress || "").trim();
+    const methods = payMethods();
+    const accepted = methods.map((item) => item.label).join(" + ");
     view.innerHTML = `<div class="wrap">
       <h1 class="sr">75ocial shop</h1>
       <div class="shop-gate">
@@ -738,7 +754,7 @@
               </svg>
             </div>
             <p class="gate-title">75ocial <span>shop</span></p>
-            <p class="gate-sub">${address ? "Bitcoin accepted" : "Checkout soon"} &middot; no cart &middot; no account</p>
+            <p class="gate-sub">${accepted ? accepted + " accepted" : "Checkout soon"} &middot; no cart &middot; no account</p>
           </div>
           <span class="gate-post" aria-hidden="true"></span>
         </div>
@@ -746,7 +762,7 @@
     </div>
     <div class="wrap page-body">
       <div class="panel shop-status"><div class="panel-body">
-        <p class="panel-note flush"><span class="badge ${address ? "badge-free" : "badge-vip"}">${address ? "Bitcoin accepted" : "Checkout soon"}</span> ${address ? `<code>${esc(address)}</code>` : "The owner has not added a Bitcoin address yet. Free items still work."}</p>
+        <p class="panel-note flush">${methods.length ? methods.map((item) => `<span class="badge badge-free">${item.label} accepted</span> <code>${esc(item.value)}</code>`).join(" &middot; ") : '<span class="badge badge-vip">Checkout soon</span> The owner has not added a payment method yet. Free items still work.'}</p>
       </div></div>
       <div class="shop-tools">
         <input id="shop-search" type="search" placeholder="Search the shop..." aria-label="Search the shop">
@@ -759,7 +775,7 @@
           <p class="product-desc">${esc(product.desc)}</p>
           <ul class="product-list">${(product.includes || []).map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
           <div class="product-foot">
-            <span class="price">${product.price > 0 ? "$" + esc(product.price) + (product.period ? ` <small>/ ${esc(product.period)}</small>` : "") : "Free"}</span>
+            <span class="price">${product.price > 0 ? money(product.price) + (product.period ? ` <small>/ ${esc(product.period)}</small>` : "") : "Free"}</span>
             ${product.status === "soon"
               ? '<span class="btn btn-sm" aria-disabled="true">Soon</span>'
               : product.price > 0
@@ -809,35 +825,57 @@
     const body = document.getElementById("pay-body");
     if (!product || !dialog || !body) return;
     const settings = state.data.settings;
-    const address = (settings.bitcoinAddress || "").trim();
-    const uri = address ? `bitcoin:${address}?label=${encodeURIComponent(settings.boardName || "75ocial")}` : "";
-    body.innerHTML = `<div class="pay-item"><b>${esc(product.name)}</b><span class="pay-total">$${esc(product.price)}${product.period ? ` / ${esc(product.period)}` : ""} USD</span></div>
-      ${address ? `<p class="pay-note mt-10">Send the equivalent in BTC, then email the transaction id. Network: ${esc(settings.bitcoinNetwork || "Bitcoin")}.</p>
-        <div class="addr"><input id="btc-address" type="text" readonly value="${esc(address)}" aria-label="Bitcoin address"><button class="btn btn-sm" type="button" id="copy-address">Copy</button></div>
-        <p class="pay-note">Verify the address character by character before sending. There is no refund once a transaction is broadcast.</p>
-        <div class="hero-actions mt-12">
-          <a class="btn btn-sm btn-gold" href="${esc(uri)}">Open wallet</a>
-          <a class="btn btn-sm btn-ghost" href="mailto:${esc(settings.email)}?subject=${encodeURIComponent("[75ocial] payment: " + product.name)}">Email the txid</a>
-        </div>`
-      : `<p class="pay-warn mt-10">No Bitcoin address is configured yet, so this cannot be bought. Sign in to the admin panel and add it under Settings. Do not send money anywhere else.</p>
-        <div class="hero-actions mt-12"><a class="btn btn-sm btn-ghost" href="mailto:${esc(settings.email)}?subject=${encodeURIComponent("[75ocial] I want: " + product.name)}">Ask staff</a></div>`}`;
-    dialog.showModal();
-    const copy = document.getElementById("copy-address");
-    if (copy) {
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(address);
-          copy.textContent = "Copied";
-        } catch {
-          const input = document.getElementById("btc-address");
-          input.select();
-          document.execCommand("copy");
-          copy.textContent = "Copied";
-        }
-      });
-    }
-  }
+    const methods = payMethods();
+    const rate = Number(settings.inrPerUsd) || 0;
+    const inr = rate > 0 ? Math.round((Number(product.price) || 0) * rate) : 0;
+    const mail = (subject) => `mailto:${esc(settings.email)}?subject=${encodeURIComponent(subject)}`;
 
+    const paint = (active) => {
+      const method = methods.find((item) => item.id === active) || methods[0];
+      const total = `$${esc(product.price)}${inr ? ` / &#8377;${inr.toLocaleString("en-IN")}` : ""}${product.period ? ` / ${esc(product.period)}` : ""}`;
+      let pane = "";
+      if (!methods.length) {
+        pane = `<p class="pay-warn mt-10">No payment method is configured yet, so this cannot be bought. Sign in to the admin panel and add a Bitcoin address or a UPI ID under Settings. Do not send money anywhere else.</p>
+          <div class="hero-actions mt-12"><a class="btn btn-sm btn-ghost" href="${mail("[75ocial] I want: " + product.name)}">Ask staff</a></div>`;
+      } else if (method.id === "btc") {
+        const uri = `bitcoin:${method.value}?label=${encodeURIComponent(settings.boardName || "75ocial")}`;
+        pane = `<p class="pay-note mt-10">Send $${esc(product.price)}${inr ? ` (about &#8377;${inr.toLocaleString("en-IN")})` : ""} in BTC, then email the transaction id. Network: ${esc(settings.bitcoinNetwork || "Bitcoin")}.</p>
+          <div class="addr"><input type="text" readonly value="${esc(method.value)}" aria-label="Bitcoin address"><button class="btn btn-sm" type="button" data-copy="${esc(method.value)}">Copy</button></div>
+          <p class="pay-note">Verify the address character by character before sending. There is no refund once a transaction is broadcast.</p>
+          <div class="hero-actions mt-12">
+            <a class="btn btn-sm btn-gold" href="${esc(uri)}">Open wallet</a>
+            <a class="btn btn-sm btn-ghost" href="${mail("[75ocial] payment: " + product.name)}">Email the txid</a>
+          </div>`;
+      } else {
+        const payee = String(settings.upiName || settings.boardName || "75ocial").trim();
+        const uri = `upi://pay?pa=${encodeURIComponent(method.value)}&pn=${encodeURIComponent(payee)}${inr ? `&am=${inr}&cu=INR` : ""}`;
+        pane = `<p class="pay-note mt-10">Pay ${inr ? `&#8377;${inr.toLocaleString("en-IN")}` : "the INR amount confirmed by staff"} with any UPI app, then email the transaction reference.</p>
+          <div class="addr"><input type="text" readonly value="${esc(method.value)}" aria-label="UPI ID"><button class="btn btn-sm" type="button" data-copy="${esc(method.value)}">Copy</button></div>
+          <p class="pay-note">UPI is for Indian bank accounts. Check the payee name <b>${esc(payee)}</b> in your app before confirming.</p>
+          <div class="hero-actions mt-12">
+            <a class="btn btn-sm btn-gold" href="${esc(uri)}">Open UPI app</a>
+            <a class="btn btn-sm btn-ghost" href="${mail("[75ocial] UPI payment: " + product.name)}">Email the reference</a>
+          </div>`;
+      }
+      body.innerHTML = `<div class="pay-item"><b>${esc(product.name)}</b><span class="pay-total">${total}</span></div>
+        ${methods.length > 1 ? `<div class="pay-methods">${methods.map((item) => `<button class="${item.id === (method && method.id) ? "is-active" : ""}" type="button" data-pay-method="${item.id}">${item.label}</button>`).join("")}</div>` : ""}
+        ${pane}`;
+      body.querySelectorAll("[data-pay-method]").forEach((button) => button.addEventListener("click", () => paint(button.dataset.payMethod)));
+      body.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+        const value = button.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          const input = button.closest(".addr")?.querySelector("input");
+          if (input) { input.select(); document.execCommand("copy"); }
+        }
+        button.textContent = "Copied";
+      }));
+    };
+
+    paint(methods[0] ? methods[0].id : "");
+    dialog.showModal();
+  }
   document.addEventListener("click", (event) => {
     const close = event.target.closest("[data-close-pay]");
     if (close) {
