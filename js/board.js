@@ -607,7 +607,7 @@
       <h1>VIP area</h1>
       <p class="lede">The staff library: guides, notes and the paid archive.</p>
     </div>
-    <div class="wrap page-body"><div class="blog-list">${pages.map((item) => `<article class="blog-post">
+    <div class="wrap page-body"><div class="blog-list page-library">${pages.map((item) => `<article class="blog-post">
       <div class="blog-copy">
         <h2><a href="#/page/${encodeURIComponent(item.id)}">${esc(item.title)}</a></h2>
         <p class="blog-meta">${esc(item.id)}</p>

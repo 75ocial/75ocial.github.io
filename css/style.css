@@ -1047,3 +1047,18 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .apk-card h2 { font-size: .95rem; }
 .apk-card p { margin: 4px 0 10px; color: var(--muted); font-size: .82rem; }
 .apk-card .btn { margin-top: auto; align-self: flex-start; }
+/* ------------------------------------------------------------- VIP area theme */
+.page-library { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.page-library .blog-post {
+  grid-template-columns: 1fr;
+  border-top: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 0%, rgba(201, 162, 39, .08), transparent 62%), var(--panel);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.page-library .blog-post:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0, 0, 0, .4); border-color: var(--gold); }
+.page-library .blog-copy { padding: 18px 18px 16px; }
+.page-library h2 { font-size: 1.15rem; letter-spacing: .02em; }
+.page-library h2 a { color: var(--text); }
+.page-library h2 a:hover { color: var(--red-2); text-decoration: none; }
+.page-library .blog-meta { margin-bottom: 10px; color: var(--gold-2); letter-spacing: .14em; }
+.page-library .blog-body { -webkit-line-clamp: 3; color: var(--muted); }
