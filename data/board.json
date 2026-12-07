@@ -142,24 +142,6 @@
       "pinned": false,
       "locked": true,
       "vip": false
-    },
-    {
-      "id": "vip-tor-vm",
-      "title": "VIP: running a Tor-only research VM",
-      "prefix": "VIP",
-      "category": "vip",
-      "author": "ovulndeveloper",
-      "date": "2026-12-04",
-      "tags": [
-        "vip",
-        "tor",
-        "opsec"
-      ],
-      "excerpt": "Supporters only. The isolated build, resource limits and snapshot discipline.",
-      "body": "",
-      "pinned": false,
-      "locked": true,
-      "vip": true
     }
   ],
   "blog": [
