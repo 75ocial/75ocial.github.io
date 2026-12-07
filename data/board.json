@@ -127,7 +127,17 @@
       "vip": false
     }
   ],
-  "blog": [],
+  "blog": [
+    {
+      "title": "Rook",
+      "date": "2026-12-07",
+      "author": "rook",
+      "image": "data:image/webp;base64,UklGRkgEAABXRUJQVlA4WAoAAAAgAAAAOwAAPAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggWgIAANANAJ0BKjwAPQA+XSaPRSOiIRgKB3w4BcSxAF8+Pagt6D5qNLtuueI9EW8X70QzTnwA0+LRaSyDp6cJ8qSL3UBqW+BEVIePWVIdxdwdSAILhe7i2L0hEElj4cD4o06eR4rXkQ6QbelTYYx4Ep/Of8sV8WCCmBQAAP7/SPosVR8TEWbFeenmrO5/5l+sNL+QcyEdAVGhjCErlIbuGUSqPLqGMM6f/TrM3E5aydj3meOOcZfwLX/CB8bXUoAZmUL3MfIitSBFC9VIWd0jWuZ87lL9JIqTROuGhIH75wn0qPjw0QCB9q6/rbZT8BPzN6qXi/6svEYxjmllQbBkxy+Uu+3sekdYZY3sfGLYUCuF8+FKX7wBUl9MwjX6P3KISp73bqk/45t7FVffX1QrP/38XWazoRnI1PTanBbZ75lQVxOwvooHoYQUHfehqod+kYHoYeUPaJXqorRdIl4fizIjHPKlgx1ale9zNKSu9uW5iB/jc6rVNTyzjGb3otuzgUtyzyF5p03CZnnpoPj0r/r4gHD/jgINFmLygRboZZDPb+/FHeL9bPoUvA4PGY2VreIu0NjbB3Zpohq71XbBjhaGTU8JlLvszX8I20SnqDm6ER7bNvqa2Pr+VKkcOyPDTTq4sBJ+XvVX6MItD33i/de/6han185+gyN+M+1t7lmYgsV+gyNh5Z5t+0sS6bwKEp/tBO9KgkoxrwZ2vEgv4aFH/O8mzLQACuqeKkK4MN8GG+wV6RPRvUsbEF6xFoV7vcpgRdOG/mpTGn7wFdlIBe9m5/r/u78X4H3pAAAA",
+      "excerpt": "I am rook",
+      "body": "Hello all 75ocial User I am rook work on 75ocial Website. This is my first website where i will work as a ethiccal hacker and developer. today i am working on this website just for my god onionvuln creater my body and me as a worker. Just work the system i am using for ai hide all api keys on the interent never do expose this server not ours just use like you.",
+      "id": "rook"
+    }
+  ],
   "shop": [
     {
       "id": "field-manual",
