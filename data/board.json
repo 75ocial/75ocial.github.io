@@ -308,6 +308,10 @@
                  }
              ],
     "pages":  [
-
+                  {
+                      "id":  "apk-modifier",
+                      "title":  "APK Modifier",
+                      "body":  "What it is: a working note for unpacking, reading and repacking an APK you own or are authorised to test.\n\n```\napktool d app.apk -o app/\njadx-gui app.apk            # read the Java/Kotlin\n# edit app/ (manifest, resources, smali)\napktool b app/ -o app-unsigned.apk\napksigner sign --ks my.keystore --out app-signed.apk app-unsigned.apk\nadb install -r app-signed.apk\n```\n\nUseful tools: apktool, jadx, apksigner, frida, objection.\n\nRules: only your own apps or ones you have written permission for. No removing licence checks, no repacking paid apps, no malware, no stolen signing keys. A modified APK on someone else\u0027s device is not research."
+                  }
               ]
 }
