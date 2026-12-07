@@ -1037,3 +1037,13 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .shop-gate .gate-center::before, .shop-gate .gate-center::after { display: none; }
 .shop-gate .gate-rook { height: 180px; margin: 0 auto 4px; }
 .shop-gate .gate-rook .px-boy { height: 150px !important; }
+/* ------------------------------------------------------------- APK listing */
+.apk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.apk-card { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--line); background: var(--panel); }
+.apk-card:hover { border-color: var(--line-2); }
+.apk-card img, .apk-mono { width: 42px; height: 42px; margin-bottom: 8px; border: 1px solid var(--line-2); }
+.apk-card img { object-fit: cover; }
+.apk-mono { display: inline-flex; align-items: center; justify-content: center; color: var(--gold); font: 600 10px var(--mono); }
+.apk-card h2 { font-size: .95rem; }
+.apk-card p { margin: 4px 0 10px; color: var(--muted); font-size: .82rem; }
+.apk-card .btn { margin-top: auto; align-self: flex-start; }

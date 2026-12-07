@@ -82,7 +82,20 @@
         { k: "order", label: "Order", type: "number" },
       ],
     },
-    pages: {
+    apks: {
+      label: "APKs", singular: "APK",
+      title: (item) => item.name,
+      meta: (item) => `${item.category || "?"} · ${item.version || ""}`,
+      blank: () => ({ id: "", name: "", category: "Tools", version: "", url: "", image: "", desc: "" }),
+      fields: [
+        { k: "name", label: "Name", type: "text", required: true },
+        { k: "category", label: "Category", type: "text" },
+        { k: "version", label: "Version", type: "text" },
+        { k: "url", label: "Download link", type: "text" },
+        { k: "image", label: "Icon image", type: "image" },
+        { k: "desc", label: "Description", type: "textarea" },
+      ],
+    },    pages: {
       label: "Pages", singular: "page",
       title: (item) => item.title,
       meta: (item) => item.id,

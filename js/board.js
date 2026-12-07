@@ -226,6 +226,7 @@
         blog: data.blog || [],
         shop: data.shop || [],
         pages: data.pages || [],
+        apks: data.apks || [],
       };
       const name = state.data.settings.boardName;
       if (name) {
@@ -615,7 +616,39 @@
     </article>`).join("") || '<p class="panel-note">No pages yet. Staff add them in the admin panel.</p>'}</div></div>`;
   }
 
+  function renderApkList(id) {
+    const item = (state.data.pages || []).find((entry) => entry.id === id) || { title: "APK Modifier", body: "" };
+    const apks = state.data.apks || [];
+    const categories = [...new Set(apks.map((apk) => apk.category).filter(Boolean))];
+    const filter = state.apkCategory || "";
+    const filtered = filter ? apks.filter((apk) => apk.category === filter) : apks;
+    const perPage = 20;
+    const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+    const page = Math.min(Math.max(1, state.apkPage || 1), pages);
+    const shown = filtered.slice((page - 1) * perPage, page * perPage);
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">VIP area <span class="sep">/</span> APK</p>
+      <h1>${esc(item.title)}</h1>
+      <p class="lede">${esc(String(item.body || "").split("\n")[0])}</p>
+    </div>
+    <div class="wrap page-body">
+      <div class="threads-filter">${["", ...categories].map((cat) => `<button class="page-btn ${filter === cat ? "is-active" : ""}" type="button" data-apk-cat="${esc(cat)}">${cat ? esc(cat) : "All"}</button>`).join("")}</div>
+      <div class="apk-grid">${shown.map((apk) => `<article class="apk-card">
+        ${apk.image ? `<img src="${esc(apk.image)}" alt="" loading="lazy" decoding="async">` : `<span class="apk-mono" aria-hidden="true">${esc(String(apk.name || "APK").slice(0, 3).toUpperCase())}</span>`}
+        <h2>${esc(apk.name)}</h2>
+        <p class="thread-meta">${esc(apk.category || "")}${apk.version ? " &middot; v" + esc(apk.version) : ""}</p>
+        <p>${esc(apk.desc || "")}</p>
+        ${apk.url ? `<a class="btn btn-sm btn-ghost" href="${esc(apk.url)}" target="_blank" rel="noopener">Open <span aria-hidden="true">&#8599;</span></a>` : ""}
+      </article>`).join("") || '<p class="panel-note">Nothing here yet.</p>'}</div>
+      ${pages > 1 ? `<nav class="blog-pagination" aria-label="APK pages">${Array.from({ length: pages }, (_, i) => `<button class="page-btn ${i + 1 === page ? "is-active" : ""}" type="button" data-apk-page="${i + 1}">${i + 1}</button>`).join("")}</nav>` : ""}
+      <p class="back-link"><a href="#/pages">&larr; All pages</a></p>
+    </div>`;
+    view.querySelectorAll("[data-apk-cat]").forEach((button) => button.addEventListener("click", () => { state.apkCategory = button.dataset.apkCat; state.apkPage = 1; renderApkList(id); }));
+    view.querySelectorAll("[data-apk-page]").forEach((button) => button.addEventListener("click", () => { state.apkPage = Number(button.dataset.apkPage); renderApkList(id); }));
+  }
   function renderPage(id) {
+    const apks = state.data.apks || [];
+    if (id === "apk-modifier" && apks.length) return renderApkList(id);
     const item = (state.data.pages || []).find((entry) => entry.id === id);
     if (!item) {
       view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><h1>Page not found</h1><p class="panel-note"><a href="#/pages">All pages</a></p></div></div></div>`;
