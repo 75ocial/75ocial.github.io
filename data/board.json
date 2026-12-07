@@ -127,16 +127,7 @@
       "vip": false
     }
   ],
-  "blog": [
-    {
-      "id": "staff-posted",
-      "title": "Why the board is staff-posted now",
-      "date": "2026-12-06",
-      "author": "ovulndeveloper",
-      "excerpt": "Fewer posts, better posts. Discussion moves to GitHub and email.",
-      "body": "An open forum needs a spam queue, a moderation rota and a database. A staff-posted board needs none of those. Threads here are written and reviewed before publishing; the public can read everything and reply through GitHub issues or email.\n\nThat is a real trade: you cannot post directly. In exchange there is no registration, no password to lose, no bot signups and no member data on the site at all.\n\nIf you want a question answered, open an issue or write. Good ones become threads."
-    }
-  ],
+  "blog": [],
   "shop": [
     {
       "id": "field-manual",
