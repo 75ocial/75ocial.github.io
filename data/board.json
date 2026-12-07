@@ -127,23 +127,6 @@
       "vip": false
     },
     {
-      "id": "rules",
-      "title": "House rules and what gets refused",
-      "prefix": "Notice",
-      "category": "announcements",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "rules",
-        "meta"
-      ],
-      "excerpt": "The short version: share work you have the right to share, and do not harm people.",
-      "body": "Original work only. No stolen data, credential dumps, cracked accounts, pirated courses or software.\n\nNo doxxing: blur names, faces, addresses, phone numbers and customer data. No live malware: describe behaviour, share hashes, defanged IOCs or a sandbox link. No requests to attack a named target.\n\nArgue with the claim, not the person. Slurs, harassment and spam are removed.\n\nStaff posts are reviewed before publishing, and the label history on GitHub is public.",
-      "pinned": true,
-      "locked": true,
-      "vip": false
-    },
-    {
       "id": "atlas-index",
       "title": "atlas: 6,768 security resources in one index",
       "prefix": "Tool",
