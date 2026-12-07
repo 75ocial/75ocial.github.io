@@ -225,6 +225,7 @@
         threads: data.threads || [],
         blog: data.blog || [],
         shop: data.shop || [],
+        pages: data.pages || [],
       };
       const name = state.data.settings.boardName;
       if (name) {
@@ -244,6 +245,8 @@
     const page = parts[0] || "home";
     if (page === "thread") return renderThread(parts[1] ? decodeURIComponent(parts[1]) : "");
     if (page === "threads") return renderThreads();
+    if (page === "pages") return renderPages();
+    if (page === "page" && parts[1]) return renderPage(decodeURIComponent(parts[1]));
     if (page === "members") return renderMembers();
     if (page === "profile" && parts[1]) return renderProfile(decodeURIComponent(parts[1]));
     if (page === "category" && parts[1]) return renderCategory(decodeURIComponent(parts[1]));
@@ -596,6 +599,37 @@
     </div>`;
   }
 
+  function renderPages() {
+    const pages = state.data.pages || [];
+    view.innerHTML = `<div class="wrap page-head">
+      <p class="kicker">Library</p>
+      <h1>Pages</h1>
+      <p class="lede">Everything staff publishes outside the threads.</p>
+    </div>
+    <div class="wrap page-body"><div class="blog-list">${pages.map((item) => `<article class="blog-post">
+      <div class="blog-copy">
+        <h2><a href="#/page/${encodeURIComponent(item.id)}">${esc(item.title)}</a></h2>
+        <p class="blog-meta">${esc(item.id)}</p>
+        <div class="blog-body">${md(item.body || "")}</div>
+      </div>
+    </article>`).join("") || '<p class="panel-note">No pages yet. Staff add them in the admin panel.</p>'}</div></div>`;
+  }
+
+  function renderPage(id) {
+    const item = (state.data.pages || []).find((entry) => entry.id === id);
+    if (!item) {
+      view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><h1>Page not found</h1><p class="panel-note"><a href="#/pages">All pages</a></p></div></div></div>`;
+      return;
+    }
+    view.innerHTML = `<div class="wrap thread-wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/pages">Pages</a> <span class="sep">/</span> <span>${esc(item.id)}</span></nav>
+      <article class="blog-full">
+        <h1>${esc(item.title)}</h1>
+        <div class="blog-body blog-body-full">${md(item.body || "")}</div>
+        <p class="back-link"><a href="#/pages">&larr; All pages</a></p>
+      </article>
+    </div>`;
+  }
   /* ------------------------------------------------------------------ profile */
   function renderProfile(login) {
     const name = String(login || "");

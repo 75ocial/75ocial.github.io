@@ -82,7 +82,17 @@
         { k: "order", label: "Order", type: "number" },
       ],
     },
-    settings: {
+    pages: {
+      label: "Pages", singular: "page",
+      title: (item) => item.title,
+      meta: (item) => item.id,
+      blank: () => ({ id: "", title: "", body: "" }),
+      fields: [
+        { k: "title", label: "Title", type: "text", required: true },
+        { k: "id", label: "Slug (lowercase)", type: "text" },
+        { k: "body", label: "Body (markdown-lite)", type: "textarea", tall: true },
+      ],
+    },    settings: {
       label: "Settings", singular: "settings", title: () => "Board settings",
       meta: () => REPO,
       blank: () => state.data.settings,
@@ -192,6 +202,7 @@
       state.isOwner = Boolean(owner) && user.login.toLowerCase() === owner;
       state.isStaff = state.isOwner || admins.includes(user.login.toLowerCase());
       state.data = data;
+      Object.keys(SCHEMA).forEach((key) => { if (key !== "settings" && !Array.isArray(state.data[key])) state.data[key] = []; });
       state.sha = file.sha;
       try { sessionStorage.setItem(USER_KEY, user.login); } catch { /* private mode */ }
       renderPanel();
