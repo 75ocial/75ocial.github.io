@@ -214,15 +214,6 @@
       "version": "2.9"
     },
     {
-      "id": "jadx",
-      "name": "jadx",
-      "url": "https://github.com/skylot/jadx",
-      "desc": "Dex to Java decompiler with a GUI and CLI.",
-      "image": "",
-      "category": "Decompiler",
-      "version": "1.5"
-    },
-    {
       "id": "dex2jar",
       "name": "dex2jar",
       "url": "https://github.com/pxb1988/dex2jar",
