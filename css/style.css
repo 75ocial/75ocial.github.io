@@ -1033,3 +1033,7 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .blog-full-figure { margin: 0 0 18px; border: 1px solid var(--line); }
 .blog-full-figure img { width: 100%; max-height: 360px; object-fit: cover; border: 0; }
 .blog-body-full { font-size: 1rem; line-height: 1.8; color: var(--muted); }
+/* ------------------------------------------- no laptop in the shop section */
+.shop-gate .gate-center::before, .shop-gate .gate-center::after { display: none; }
+.shop-gate .gate-rook { height: 180px; margin: 0 auto 4px; }
+.shop-gate .gate-rook .px-boy { height: 150px !important; }
