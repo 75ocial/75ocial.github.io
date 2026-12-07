@@ -248,6 +248,7 @@
     if (page === "profile" && parts[1]) return renderProfile(decodeURIComponent(parts[1]));
     if (page === "category" && parts[1]) return renderCategory(decodeURIComponent(parts[1]));
     if (page === "categories") return renderCategories();
+    if (page === "blog" && parts[1]) return renderPost(decodeURIComponent(parts[1]));
     if (page === "blog") return renderBlog();
     if (page === "shop") return renderShop();
     if (page === "home" || page === "") return renderHome();
@@ -538,7 +539,7 @@
       <div class="blog-list">${items.map((post) => `<article class="blog-post" id="b-${esc(post.id)}">
         ${post.image ? `<figure class="blog-figure"><img src="${esc(post.image)}" alt="" loading="lazy" decoding="async"></figure>` : ""}
         <div class="blog-copy">
-          <h2>${esc(post.title)}</h2>
+          <h2><a href="#/blog/${encodeURIComponent(post.id)}">${esc(post.title)}</a></h2>
           <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}${staffBadge(post.author)}</p>
           <div class="blog-body">${md(post.body)}</div>
         </div>
@@ -630,6 +631,23 @@
     </div>`;
   }
 
+  function renderPost(id) {
+    const post = state.data.blog.find((item) => item.id === id);
+    if (!post) {
+      view.innerHTML = `<div class="wrap page-body"><div class="panel"><div class="panel-body"><h1>Post not found</h1><p class="panel-note"><a href="#/blog">Back to the blog</a></p></div></div></div>`;
+      return;
+    }
+    view.innerHTML = `<div class="wrap thread-wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/blog">Blog</a> <span class="sep">/</span> <span>${esc(post.id)}</span></nav>
+      <article class="blog-full">
+        ${post.image ? `<figure class="blog-figure blog-full-figure"><img src="${esc(post.image)}" alt="" loading="lazy" decoding="async"></figure>` : ""}
+        <h1>${esc(post.title)}</h1>
+        <p class="blog-meta">${esc(date(post.date))} &middot; ${esc(post.author)}${staffBadge(post.author)}</p>
+        <div class="blog-body blog-body-full">${md(post.body)}</div>
+        <p class="back-link"><a href="#/blog">&larr; All posts</a></p>
+      </article>
+    </div>`;
+  }
   /* -------------------------------------------------------------------- shop */
   function renderShop() {
     const { shop, settings } = state.data;

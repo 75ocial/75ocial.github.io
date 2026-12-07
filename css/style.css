@@ -1026,3 +1026,10 @@ img.thread-avatar, img.avatar { object-fit: cover; }
   .blog-figure { border-right: 0; border-bottom: 1px solid var(--line); }
   .blog-figure img { height: 170px; min-height: 0; }
 }
+/* ------------------------------------------------------------- full blog read */
+.blog-list .blog-body { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.blog-full { padding: 16px 0 40px; }
+.blog-full h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: 6px; }
+.blog-full-figure { margin: 0 0 18px; border: 1px solid var(--line); }
+.blog-full-figure img { width: 100%; max-height: 360px; object-fit: cover; border: 0; }
+.blog-body-full { font-size: 1rem; line-height: 1.8; color: var(--muted); }
