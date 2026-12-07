@@ -144,24 +144,6 @@
       "vip": false
     },
     {
-      "id": "vip-field-tests",
-      "title": "VIP: 2026 onion search engine field test",
-      "prefix": "VIP",
-      "category": "vip",
-      "author": "ovulndeveloper",
-      "date": "2026-12-05",
-      "tags": [
-        "vip",
-        "onion",
-        "field-test"
-      ],
-      "excerpt": "Supporters only. Seven engines, five queries, freshness and dead-link rates.",
-      "body": "",
-      "pinned": false,
-      "locked": true,
-      "vip": true
-    },
-    {
       "id": "vip-tor-vm",
       "title": "VIP: running a Tor-only research VM",
       "prefix": "VIP",
