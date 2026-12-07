@@ -125,23 +125,6 @@
       "pinned": true,
       "locked": true,
       "vip": false
-    },
-    {
-      "id": "atlas-index",
-      "title": "atlas: 6,768 security resources in one index",
-      "prefix": "Tool",
-      "category": "tools",
-      "author": "ovulndeveloper",
-      "date": "2026-12-06",
-      "tags": [
-        "osint",
-        "directory"
-      ],
-      "excerpt": "A curated, deduplicated index of OSINT, threat-intel and privacy resources.",
-      "body": "https://apt-6.github.io/atlas/ is a curated index of security research resources: OSINT, threat intelligence, privacy and tooling. It carries 6,768 entries across ten categories, deduplicated and reviewed.\n\nWhy another directory? Because link lists rot. atlas keeps one entry per resource with a host, category, description and type, and renders from a single JSON file. No account, no tracking, no external requests.\n\nListings are not endorsements. Open the source, read the licence, test in a VM. Corrections and dead links go in the atlas issue tracker with the entry number.",
-      "pinned": false,
-      "locked": true,
-      "vip": false
     }
   ],
   "blog": [
