@@ -725,6 +725,12 @@
     return methods;
   }
 
+  function payIcon(id) {
+    if (id === "btc") {
+      return `<svg class="pay-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f7931a"/><text x="10" y="14.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fff">B</text><rect x="8.6" y="4.2" width="1.3" height="1.8" fill="#fff"/><rect x="11" y="4.2" width="1.3" height="1.8" fill="#fff"/><rect x="8.6" y="14" width="1.3" height="1.8" fill="#fff"/><rect x="11" y="14" width="1.3" height="1.8" fill="#fff"/></svg>`;
+    }
+    return `<svg class="pay-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="1" y="2.5" width="18" height="15" rx="2" fill="#fff"/><path d="M5.5 5.5l4 4.5-4 4.5h2.6l4-4.5-4-4.5z" fill="#e76f26"/><path d="M10 5.5l4 4.5-4 4.5h2.6l4-4.5-4-4.5z" fill="#2b8a3e"/></svg>`;
+  }
   function money(usd) {
     const rate = Number(state.data.settings.inrPerUsd) || 0;
     const inr = rate > 0 ? Math.round((Number(usd) || 0) * rate) : 0;
@@ -762,7 +768,7 @@
     </div>
     <div class="wrap page-body">
       <div class="panel shop-status"><div class="panel-body">
-        <p class="panel-note flush">${methods.length ? methods.map((item) => `<span class="badge badge-free">${item.label} accepted</span> <code>${esc(item.value)}</code>`).join(" &middot; ") : '<span class="badge badge-vip">Checkout soon</span> The owner has not added a payment method yet. Free items still work.'}</p>
+        <p class="panel-note flush">${methods.length ? methods.map((item) => `${payIcon(item.id)}<span class="badge badge-free">${item.label} accepted</span> <code>${esc(item.value)}</code>`).join(" &middot; ") : '<span class="badge badge-vip">Checkout soon</span> The owner has not added a payment method yet. Free items still work.'}</p>
       </div></div>
       <div class="shop-tools">
         <input id="shop-search" type="search" placeholder="Search the shop..." aria-label="Search the shop">
@@ -858,7 +864,7 @@
           </div>`;
       }
       body.innerHTML = `<div class="pay-item"><b>${esc(product.name)}</b><span class="pay-total">${total}</span></div>
-        ${methods.length > 1 ? `<div class="pay-methods">${methods.map((item) => `<button class="${item.id === (method && method.id) ? "is-active" : ""}" type="button" data-pay-method="${item.id}">${item.label}</button>`).join("")}</div>` : ""}
+        ${methods.length > 1 ? `<div class="pay-methods">${methods.map((item) => `<button class="${item.id === (method && method.id) ? "is-active" : ""}" type="button" data-pay-method="${item.id}">${payIcon(item.id)}${item.label}</button>`).join("")}</div>` : ""}
         ${pane}`;
       body.querySelectorAll("[data-pay-method]").forEach((button) => button.addEventListener("click", () => paint(button.dataset.payMethod)));
       body.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {

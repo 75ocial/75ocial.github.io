@@ -1072,3 +1072,6 @@ img.thread-avatar, img.avatar { object-fit: cover; }
 .pay-methods button:hover { border-color: var(--gold); color: var(--gold-2); }
 .pay-methods button.is-active { border-color: var(--gold); color: var(--gold-2); background: rgba(201, 162, 39, .08); }
 .price small { color: var(--muted); font-size: .78em; }
+/* -------------------------------------------------------- payment method icons */
+.pay-icon { vertical-align: -3px; margin-right: 5px; border-radius: 50%; }
+.pay-methods button .pay-icon { margin-right: 4px; }
