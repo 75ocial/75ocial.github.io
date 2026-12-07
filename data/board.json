@@ -248,15 +248,6 @@
       "image": "",
       "category": "Instrumentation",
       "version": "1.11"
-    },
-    {
-      "id": "uber-apk-signer",
-      "name": "Uber APK Signer",
-      "url": "https://github.com/patrickfav/uber-apk-signer",
-      "desc": "One-command zipalign and signing for test builds.",
-      "image": "",
-      "category": "Signing",
-      "version": "1.3"
     }
   ]
 }
