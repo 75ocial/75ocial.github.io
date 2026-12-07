@@ -110,23 +110,6 @@
   ],
   "threads": [
     {
-      "title": "just test for staff nothing much",
-      "prefix": "Notice",
-      "category": "announcements",
-      "author": "apt-6",
-      "date": "2026-12-06",
-      "tags": [
-        "welcome",
-        "meta"
-      ],
-      "excerpt": "i am machine",
-      "body": "i am machine",
-      "pinned": false,
-      "locked": true,
-      "vip": false,
-      "id": "just-test-for-staff-nothing-much"
-    },
-    {
       "id": "welcome",
       "title": "Welcome to 75ocial staff update this",
       "prefix": "Notice",
