@@ -603,8 +603,8 @@
     const pages = state.data.pages || [];
     view.innerHTML = `<div class="wrap page-head">
       <p class="kicker">Library</p>
-      <h1>Pages</h1>
-      <p class="lede">Everything staff publishes outside the threads.</p>
+      <h1>VIP area</h1>
+      <p class="lede">The staff library: guides, notes and the paid archive.</p>
     </div>
     <div class="wrap page-body"><div class="blog-list">${pages.map((item) => `<article class="blog-post">
       <div class="blog-copy">
@@ -622,7 +622,7 @@
       return;
     }
     view.innerHTML = `<div class="wrap thread-wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/pages">Pages</a> <span class="sep">/</span> <span>${esc(item.id)}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Forum</a> <span class="sep">/</span> <a href="#/pages">VIP area</a> <span class="sep">/</span> <span>${esc(item.id)}</span></nav>
       <article class="blog-full">
         <h1>${esc(item.title)}</h1>
         <div class="blog-body blog-body-full">${md(item.body || "")}</div>
