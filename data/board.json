@@ -230,24 +230,6 @@
       "image": "",
       "category": "Decompiler",
       "version": "2.4"
-    },
-    {
-      "id": "frida",
-      "name": "Frida",
-      "url": "https://github.com/frida/frida",
-      "desc": "Dynamic instrumentation: hook functions at runtime.",
-      "image": "",
-      "category": "Instrumentation",
-      "version": "16"
-    },
-    {
-      "id": "objection",
-      "name": "objection",
-      "url": "https://github.com/sensepost/objection",
-      "desc": "Runtime mobile exploration on top of Frida.",
-      "image": "",
-      "category": "Instrumentation",
-      "version": "1.11"
     }
   ]
 }
